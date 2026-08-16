@@ -1,0 +1,94 @@
+.skeleton-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	margin-bottom: 28px;
+
+	@media (max-width: 1280px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (max-width: 768px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.skeleton-card {
+	background: var(--bg-primary);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.skeleton-top {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.skeleton-badge {
+	width: 64px;
+	height: 20px;
+	border-radius: 999px;
+}
+
+.skeleton-title {
+	width: 120px;
+	height: 14px;
+	border-radius: 4px;
+}
+
+.skeleton-line {
+	height: 12px;
+	border-radius: 4px;
+	width: 100%;
+
+	&.short {
+		width: 70%;
+	}
+}
+
+.skeleton-tags {
+	display: flex;
+	gap: 4px;
+}
+
+.skeleton-tag {
+	width: 56px;
+	height: 18px;
+	border-radius: 999px;
+}
+
+// Animación shimmer
+.shimmer {
+	background: linear-gradient(90deg,
+			var(--bg-tertiary) 25%,
+			var(--bg-secondary) 50%,
+			var(--bg-tertiary) 75%);
+	background-size: 200% 100%;
+	animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+	0% {
+		background-position: 200% 0;
+	}
+
+	100% {
+		background-position: -200% 0;
+	}
+}
+
+@media (min-width: 1440px) {
+	.skeleton-grid {
+		gap: 18px;
+		margin-bottom: 40px;
+	}
+
+	.skeleton-card {
+		padding: 18px 20px;
+	}
+}

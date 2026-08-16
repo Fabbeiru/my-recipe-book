@@ -1,0 +1,167 @@
+<ng-template #clockIcon>
+    <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.5 2" />
+    </svg>
+</ng-template>
+
+<ng-template #usersIcon>
+    <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+</ng-template>
+
+<div class="detail-view">
+
+    @if (isLoading()) {
+    <div class="detail-outer">
+        <skeleton-detail />
+    </div>
+    } @else if (recipe(); as recipe) {
+
+    <div class="detail-outer">
+        <div class="centered-layout">
+
+            <div class="breadcrumb">
+                <span class="bc-link" (click)="goBack()">Inicio</span>
+                <span class="bc-sep">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="m9 18 6-6-6-6" />
+                    </svg>
+                </span>
+                <span class="bc-link" (click)="goToCategory(recipe.category)">
+                    {{ categoryLabel(recipe.category) }}
+                </span>
+                <span class="bc-sep">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="m9 18 6-6-6-6" />
+                    </svg>
+                </span>
+                <span class="bc-current">{{ recipe.title }}</span>
+            </div>
+
+            <!-- Panel meta — en desktop va dentro del aside via CSS order,
+         en móvil aparece arriba porque está antes en el DOM -->
+            <div class="panel-meta-top">
+                <div class="panel-card panel-card--meta">
+                    <div class="panel-section">
+                        <div class="panel-label">Categoría</div>
+                        <category-badge [category]="recipe.category" />
+                    </div>
+                    <div class="panel-section">
+                        <div class="panel-label">Tiempo</div>
+                        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="clockIcon" />{{ recipe.prepTimeMinutes }} min</span>
+                    </div>
+                    <div class="panel-section">
+                        <div class="panel-label">Porciones</div>
+                        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }}</span>
+                    </div>
+                    @if (recipe.tags.length > 0) {
+                    <div class="panel-section">
+                        <div class="panel-label">Tags</div>
+                        <div class="panel-tags">
+                            @for (tag of recipe.tags; track tag) {
+                            <tag-badge [tag]="tag" />
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <div class="detail-main">
+                <div class="detail-content">
+                    <img class="detail-image" [src]="recipe.image" [alt]="recipe.title">
+                    <h1 class="detail-title">{{ recipe.title }}</h1>
+                    <hr class="divider" />
+                    <markdown-renderer [content]="recipe.content" (headingsChange)="onHeadingsChange($event)" />
+                </div>
+
+                <aside class="detail-panel">
+                    <div class="panel-card panel-card--desktop-meta">
+                        <div class="panel-section">
+                            <div class="panel-label">Categoría</div>
+                            <category-badge [category]="recipe.category" />
+                        </div>
+                        <div class="panel-section">
+                            <div class="panel-label">Tiempo</div>
+                            <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="clockIcon" />{{ recipe.prepTimeMinutes }} min</span>
+                        </div>
+                        <div class="panel-section">
+                            <div class="panel-label">Porciones</div>
+                            <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }}</span>
+                        </div>
+                        @if (recipe.tags.length > 0) {
+                        <div class="panel-section">
+                            <div class="panel-label">Tags</div>
+                            <div class="panel-tags">
+                                @for (tag of recipe.tags; track tag) {
+                                <tag-badge [tag]="tag" />
+                                }
+                            </div>
+                        </div>
+                        }
+                    </div>
+
+                    @if (headings().length > 0) {
+                    <div class="panel-card">
+                        <div class="panel-section">
+                            <div class="panel-label">En esta receta</div>
+                            <nav class="toc-links">
+                                @for (heading of headings(); track heading.id) {
+                                <button class="toc-link" [class.toc-link--sub]="heading.level === 3"
+                                    (click)="scrollToHeading(heading.id)">
+                                    {{ heading.text }}
+                                </button>
+                                }
+                            </nav>
+                        </div>
+                    </div>
+                    }
+
+                    @if (relatedRecipes().length > 0) {
+                    <div class="panel-card">
+                        <div class="panel-section">
+                            <div class="panel-label">Relacionadas</div>
+                            <div class="related-links">
+                                @for (related of relatedRecipes(); track related.id) {
+                                <button class="related-link" (click)="goToRecipe(related.id)">
+                                    {{ related.title }} →
+                                </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    }
+
+                    @if (recipe.sources.length > 0) {
+                    <div class="panel-card">
+                        <div class="panel-section">
+                            <div class="panel-label">Fuentes</div>
+                            <div class="sources">
+                                @for (source of recipe.sources; track source) {
+                                <a [href]="source" target="_blank" class="source-link">
+                                    {{ source }}
+                                </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    }
+                </aside>
+            </div>
+
+        </div>
+    </div>
+
+    } @else {
+    <div class="not-found">
+        <p>Receta no encontrada</p>
+        <button (click)="goBack()">← Volver</button>
+    </div>
+    }
+
+</div>

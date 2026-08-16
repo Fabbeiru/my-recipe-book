@@ -1,0 +1,150 @@
+<div class="recipe-list-shell">
+  <sidebar class="desktop-sidebar" />
+
+  <div class="recipe-list-main">
+
+    <!-- Filtros — solo móvil -->
+    <div class="mobile-filter-bar">
+      <button class="filters-trigger" (click)="openFiltersSheet()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M7 12h10M10 18h4" />
+        </svg>
+        Filtros
+        @if (activeFilterCount() > 0) {
+        <span class="filter-count">{{ activeFilterCount() }}</span>
+        }
+      </button>
+    </div>
+
+    @if (filtersSheetOpen()) {
+    <div class="sheet-backdrop" (click)="closeFiltersSheet()"></div>
+    <div class="filters-sheet">
+      <div class="sheet-header">
+        <span>Filtros</span>
+        <button class="sheet-close" (click)="closeFiltersSheet()" aria-label="Cerrar filtros">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="sheet-section">
+          <div class="section-label">Categoría</div>
+          <div class="sheet-type-list">
+            <button class="sheet-type-row" [class.active]="selectedCategory() === null" (click)="onSelectCategory(null)">
+              <span class="type-dot" style="background:#9ca3af"></span>
+              <span>Todas</span>
+            </button>
+            @for (category of recipeCategories; track category.key) {
+            <button class="sheet-type-row" [class.active]="selectedCategory() === category.key"
+              (click)="onSelectCategory(category.key)">
+              <span class="type-dot" [style.background]="category.color"></span>
+              <span>{{ category.label }}</span>
+              <span class="sheet-type-count">{{ countByCategory()[category.key] }}</span>
+            </button>
+            }
+          </div>
+        </div>
+
+        @if (allTags().length > 0) {
+        <div class="sheet-section">
+          <div class="section-label">Tags</div>
+          <div class="sheet-tag-cloud">
+            @for (tag of allTags(); track tag) {
+            <button class="filter-pill tag-pill" [class.active]="selectedTags().includes(tag)"
+              (click)="onToggleTag(tag)">
+              {{ tag }}
+            </button>
+            }
+          </div>
+        </div>
+        }
+
+        @if (allPrepTimeRanges().length > 0) {
+        <div class="sheet-section">
+          <div class="section-label">Tiempo de preparación</div>
+          <div class="sheet-tag-cloud">
+            @for (range of allPrepTimeRanges(); track range.value) {
+            <button class="filter-pill tag-pill" [class.active]="selectedPrepTime() === range.value"
+              (click)="onTogglePrepTime(range.value)">
+              {{ range.label }}
+            </button>
+            }
+          </div>
+        </div>
+        }
+      </div>
+
+      <div class="sheet-footer">
+        <button class="sheet-btn sheet-btn--ghost" (click)="onClearFilters()">Limpiar</button>
+        <button class="sheet-btn sheet-btn--primary" (click)="closeFiltersSheet()">Cerrar</button>
+      </div>
+    </div>
+    }
+
+    <div class="centered-layout">
+
+      <div class="list-header">
+        <h1 class="list-title">
+          {{ breadcrumbCategory() ?? 'Todas las recetas' }}
+        </h1>
+        <span class="list-meta">
+          {{ recipes().length }} {{ recipes().length === 1 ? 'receta' : 'recetas' }}
+        </span>
+      </div>
+
+      <div class="recipes-grid-wrapper">
+
+        @if (loading()) {
+        <skeleton-card />
+        } @else if (recipes().length === 0) {
+        <div class="empty-state">
+          <span class="empty-icon">🔍</span>
+          <p>No se encontraron recetas</p>
+          <span>Prueba con otros filtros</span>
+        </div>
+        } @else {
+        <div class="recipes-grid">
+          @for (recipe of recipes(); track recipe.id) {
+          <div class="recipe-card" (click)="onRecipeClick(recipe)">
+            <img class="recipe-card-image" [src]="recipe.image" [alt]="recipe.title" loading="lazy">
+            <div class="recipe-card-top">
+              <category-badge [category]="recipe.category" />
+              <span class="recipe-title">{{ recipe.title }}</span>
+            </div>
+            <p class="recipe-preview">{{ getPreview(recipe.content) }}</p>
+            <div class="recipe-meta-row">
+              <span class="recipe-meta-item">
+                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3.5 2" />
+                </svg>
+                {{ recipe.prepTimeMinutes }} min
+              </span>
+              <span class="recipe-meta-item">
+                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                {{ recipe.servings }}
+              </span>
+            </div>
+            <div class="recipe-tags">
+              @for (tag of recipe.tags; track tag) {
+              <tag-badge [tag]="tag" />
+              }
+            </div>
+          </div>
+          }
+        </div>
+        }
+
+      </div>
+
+    </div>
+  </div>
+
+</div>

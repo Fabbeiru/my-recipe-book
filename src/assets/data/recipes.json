@@ -1,0 +1,74 @@
+{
+    "recipes": [
+        {
+            "id": "tortitas-avena",
+            "title": "Tortitas de avena",
+            "category": "desayuno",
+            "image": "assets/images/recipes/tortitas-avena.svg",
+            "prepTimeMinutes": 15,
+            "servings": 2,
+            "content": "Tortitas rápidas y saludables, sin harina ni azúcar añadido.\n\n## Ingredientes\n\n- 1 plátano maduro\n- 2 huevos\n- 60 g de copos de avena\n- 1 cucharadita de levadura\n- Canela al gusto\n\n## Pasos\n\n1. Tritura el plátano con un tenedor hasta hacer puré.\n2. Bate los huevos y mézclalos con el plátano.\n3. Añade la avena, la levadura y la canela. Mezcla bien.\n4. Deja reposar la masa 5 minutos para que la avena se hidrate.\n5. Cocina en una sartén antiadherente a fuego medio, 2-3 min por lado.\n\n## Consejos\n\n- Si la masa queda muy espesa, añade un chorrito de leche.\n- Se pueden congelar ya hechas y calentar en tostadora.",
+            "tags": ["desayuno", "saludable", "rapido"],
+            "related": ["batido-platano"],
+            "createdAt": "2026-08-02",
+            "updatedAt": "2026-08-02",
+            "sources": []
+        },
+        {
+            "id": "pasta-carbonara",
+            "title": "Pasta a la carbonara",
+            "category": "principal",
+            "image": "assets/images/recipes/pasta-carbonara.svg",
+            "prepTimeMinutes": 25,
+            "servings": 2,
+            "content": "La carbonara auténtica no lleva nata — la cremosidad viene del huevo y el queso.\n\n## Ingredientes\n\n- 200 g de espaguetis\n- 100 g de panceta o guanciale en tacos\n- 2 huevos + 1 yema\n- 50 g de queso pecorino o parmesano rallado\n- Pimienta negra recién molida\n- Sal\n\n## Pasos\n\n1. Cuece la pasta en agua con sal según el paquete.\n2. Mientras, dora la panceta en una sartén sin aceite hasta que esté crujiente.\n3. Bate los huevos, la yema y el queso en un bol, con abundante pimienta.\n4. Escurre la pasta reservando un poco de agua de cocción.\n5. Fuera del fuego, mezcla la pasta caliente con la panceta y luego con la mezcla de huevo, removiendo rápido para que no cuaje en grumos.\n6. Añade un poco de agua de cocción si queda seca.\n\n## Consejos\n\n- La clave es mezclar el huevo fuera del fuego directo, si no se hace tortilla.\n- Guarda un vaso de agua de la pasta antes de escurrir, siempre.",
+            "tags": ["pasta", "italiano", "rapido"],
+            "related": [],
+            "createdAt": "2026-08-02",
+            "updatedAt": "2026-08-02",
+            "sources": []
+        },
+        {
+            "id": "brownie-chocolate",
+            "title": "Brownie de chocolate",
+            "category": "postre",
+            "image": "assets/images/recipes/brownie-chocolate.svg",
+            "prepTimeMinutes": 45,
+            "servings": 8,
+            "content": "Brownie denso y húmedo por dentro, con costra crujiente por fuera.\n\n## Ingredientes\n\n- 200 g de chocolate negro\n- 150 g de mantequilla\n- 200 g de azúcar\n- 3 huevos\n- 90 g de harina\n- 30 g de cacao en polvo\n- Una pizca de sal\n\n## Pasos\n\n1. Precalienta el horno a 180°C.\n2. Funde el chocolate con la mantequilla al baño maría o en el microondas.\n3. Bate los huevos con el azúcar hasta que blanqueen un poco.\n4. Mezcla el chocolate fundido con los huevos batidos.\n5. Añade la harina, el cacao y la sal tamizados, mezclando con movimientos envolventes.\n6. Vierte en un molde forrado y hornea 22-25 minutos.\n7. Deja enfriar antes de cortar — sigue cuajando fuera del horno.\n\n## Consejos\n\n- No te pases de horneado: un palillo con algo de miga húmeda es la señal correcta.\n- Se conserva perfecto 3-4 días en un recipiente hermético.",
+            "tags": ["chocolate", "horno", "dulce"],
+            "related": ["galletas-chispas-chocolate"],
+            "createdAt": "2026-08-02",
+            "updatedAt": "2026-08-02",
+            "sources": []
+        },
+        {
+            "id": "galletas-chispas-chocolate",
+            "title": "Galletas con chispas de chocolate",
+            "category": "postre",
+            "image": "assets/images/recipes/chocolate-chip-cookies.jpeg",
+            "prepTimeMinutes": 25,
+            "servings": 15,
+            "content": "Galletas densas y con los bordes crujientes, cargadas de chocolate con leche y chocolate negro. El reposo en nevera es opcional, pero concentra el sabor y evita que se desparramen al hornear.\n\n## Ingredientes\n\n- 100 g de azúcar blanco\n- 150 g de azúcar moreno, compactado\n- 113 g de mantequilla sin sal, derretida\n- 1 huevo grande\n- 1 yema de huevo grande\n- 5 g de sal\n- 1 g de bicarbonato de sodio\n- 10 ml de extracto de vainilla\n- 206 g de harina de trigo\n- 85 g de chocolate con leche, troceado\n- 99 g de chocolate negro (60-70%), troceado\n\n## Pasos\n\n1. En un bol grande, bate el azúcar blanco, el azúcar moreno y la mantequilla derretida hasta que quede liso. Añade el huevo y luego la yema, batiendo hasta emulsionar cada uno. Por último, incorpora la sal, el bicarbonato y la vainilla.\n2. Añade la harina en dos tandas, mezclando con una espátula con movimientos envolventes, solo hasta integrar — no batas de más. Incorpora el chocolate con leche y el chocolate negro.\n3. *(Opcional)* Cubre con film y refrigera 3-4 horas, idealmente toda la noche, para que la masa repose e hidrate.\n4. Precalienta el horno a 175-180°C.\n5. Forma bolas de masa del tamaño deseado, sepáralas bien en la bandeja y hornea según el tamaño:\n\n| Tamaño | Rinde aprox. | Horneado |\n|---|---|---|\n| Grandes y gruesas | 8 galletas | ~15 min |\n| Medianas | 15 galletas | ~11-12 min |\n| Pequeñas | 24 galletas | ~8 min |\n\n6. Deja enfriar sobre la bandeja unos minutos antes de pasarlas a una rejilla.\n\n## Consejos\n\n- No mezcles de más la harina — una masa poco trabajada da galletas más tiernas.\n- Si tienes prisa, el reposo en nevera se puede saltar, pero notarás menos sabor y más dispersión al hornear.",
+            "tags": ["dulce", "chocolate", "horno", "galletas"],
+            "related": ["brownie-chocolate"],
+            "createdAt": "2026-08-09",
+            "updatedAt": "2026-08-09",
+            "sources": []
+        },
+        {
+            "id": "batido-platano",
+            "title": "Batido de plátano y avena",
+            "category": "bebida",
+            "image": "assets/images/recipes/batido-platano.svg",
+            "prepTimeMinutes": 5,
+            "servings": 1,
+            "content": "Batido rápido para el desayuno o después de entrenar.\n\n## Ingredientes\n\n- 1 plátano\n- 200 ml de leche (o bebida vegetal)\n- 2 cucharadas de copos de avena\n- 1 cucharadita de miel (opcional)\n- Hielo al gusto\n\n## Pasos\n\n1. Pon todos los ingredientes en la batidora.\n2. Tritura 30-40 segundos hasta que quede homogéneo.\n3. Sirve inmediatamente.\n\n## Consejos\n\n- Congela el plátano en trozos de antemano para un batido más cremoso y frío.",
+            "tags": ["batido", "rapido", "saludable"],
+            "related": ["tortitas-avena"],
+            "createdAt": "2026-08-02",
+            "updatedAt": "2026-08-02",
+            "sources": []
+        }
+    ]
+}
