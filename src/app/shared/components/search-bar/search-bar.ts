@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, HostListener, ElementRef, OnInit } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { filter, take } from 'rxjs';
 import { RecipesService } from '../../../core/services/recipes';
 import { Recipe } from '../../models/recipe';
 
@@ -35,12 +36,22 @@ export class SearchBarComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Leer query param inicial al cargar
-    const query = this.route.snapshot.queryParamMap.get('query');
-    if (query) {
-      this.query.set(query);
-      this.recipesService.setSearchQuery(query);
-    }
+    // search-bar vive fuera del router-outlet (está en app.html, no en una
+    // vista enrutada), así que se crea junto con el shell ANTES de que el
+    // Router resuelva la navegación inicial. En ese momento su
+    // ActivatedRoute.snapshot todavía no tiene la URL real, así que
+    // leerlo directamente en ngOnInit siempre da vacío. Esperar al primer
+    // NavigationEnd (mismo patrón que ya usa RecipesService) garantiza
+    // que el snapshot ya está resuelto.
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), take(1))
+      .subscribe(() => {
+        const query = this.route.snapshot.queryParamMap.get('query');
+        if (query) {
+          this.query.set(query);
+          this.recipesService.setSearchQuery(query);
+        }
+      });
   }
 
   onInput(event: Event): void {
