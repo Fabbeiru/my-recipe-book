@@ -56,10 +56,12 @@ export class RecipeDetailComponent {
       .filter((r): r is Recipe => r !== undefined);
   });
 
-  readonly isLoading = computed(() => {
-    const id = this.params()?.get('id');
-    return this.recipesService.loading() || (!!id && this.recipe() === undefined);
-  });
+  // Solo depende de si la lista de recetas sigue cargando. Antes también
+  // comprobaba "recipe() === undefined", pero eso es indistinguible entre
+  // "aún no ha llegado la lista" y "el id no existe" — con un id inválido
+  // recipe() nunca deja de ser undefined y el skeleton se quedaba para
+  // siempre, sin llegar nunca al estado de "Receta no encontrada".
+  readonly isLoading = computed(() => this.recipesService.loading());
 
   readonly headings = signal<MarkdownHeading[]>([]);
 
