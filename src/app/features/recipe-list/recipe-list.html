@@ -61,13 +61,13 @@
         </div>
         }
 
-        @if (allPrepTimeRanges().length > 0) {
+        @if (allTotalTimeRanges().length > 0) {
         <div class="sheet-section">
-          <div class="section-label">Tiempo de preparación</div>
+          <div class="section-label">Tiempo total</div>
           <div class="sheet-tag-cloud">
-            @for (range of allPrepTimeRanges(); track range.value) {
-            <button class="filter-pill tag-pill" [class.active]="selectedPrepTime() === range.value"
-              (click)="onTogglePrepTime(range.value)">
+            @for (range of allTotalTimeRanges(); track range.value) {
+            <button class="filter-pill tag-pill" [class.active]="selectedTotalTime() === range.value"
+              (click)="onToggleTotalTime(range.value)">
               {{ range.label }}
             </button>
             }
@@ -120,7 +120,7 @@
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 7v5l3.5 2" />
                 </svg>
-                {{ recipe.prepTimeMinutes }} min
+                {{ totalTime(recipe) }} min
               </span>
               <span class="recipe-meta-item">
                 <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

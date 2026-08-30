@@ -29,12 +29,12 @@
     </div>
   </div>
 
-  @if (allPrepTimeRanges().length > 0) {
+  @if (allTotalTimeRanges().length > 0) {
   <div class="sidebar-section">
-    <div class="section-label">Tiempo de preparación</div>
+    <div class="section-label">Tiempo total</div>
     <div class="tag-cloud">
-      @for (range of allPrepTimeRanges(); track range.value) {
-      <button class="tag-pill" [class.active]="selectedPrepTime() === range.value" (click)="onTogglePrepTime(range.value)">
+      @for (range of allTotalTimeRanges(); track range.value) {
+      <button class="tag-pill" [class.active]="selectedTotalTime() === range.value" (click)="onToggleTotalTime(range.value)">
         {{ range.label }}
       </button>
       }

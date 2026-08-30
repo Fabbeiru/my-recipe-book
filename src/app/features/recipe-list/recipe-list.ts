@@ -6,7 +6,7 @@ import { RecipesService } from '../../core/services/recipes';
 import { CategoryBadgeComponent } from '../../shared/components/category-badge/category-badge';
 import { TagBadgeComponent } from '../../shared/components/tag-badge/tag-badge';
 import { SidebarComponent } from '../sidebar/sidebar';
-import { Recipe, RecipeCategory } from '../../shared/models/recipe';
+import { Recipe, RecipeCategory, totalTimeMinutes } from '../../shared/models/recipe';
 import { SkeletonCardComponent } from '../../shared/components/skeleton-card/skeleton-card';
 
 const RECIPE_CATEGORIES = [
@@ -34,9 +34,9 @@ export class RecipeListComponent implements OnInit {
   readonly recipes = this.recipesService.filteredRecipes;
   readonly selectedCategory = this.recipesService.selectedCategory;
   readonly selectedTags = this.recipesService.selectedTags;
-  readonly selectedPrepTime = this.recipesService.selectedPrepTime;
+  readonly selectedTotalTime = this.recipesService.selectedTotalTime;
   readonly allTags = this.recipesService.allTags;
-  readonly allPrepTimeRanges = this.recipesService.allPrepTimeRanges;
+  readonly allTotalTimeRanges = this.recipesService.allTotalTimeRanges;
   readonly countByCategory = this.recipesService.recipesCountByCategory;
   readonly loading = this.recipesService.loading;
   readonly recipeCategories = RECIPE_CATEGORIES;
@@ -48,7 +48,7 @@ export class RecipeListComponent implements OnInit {
   });
 
   readonly activeFilterCount = computed(() =>
-    (this.selectedCategory() ? 1 : 0) + this.selectedTags().length + (this.selectedPrepTime() ? 1 : 0)
+    (this.selectedCategory() ? 1 : 0) + this.selectedTags().length + (this.selectedTotalTime() ? 1 : 0)
   );
 
   ngOnInit(): void {
@@ -69,8 +69,12 @@ export class RecipeListComponent implements OnInit {
     this.recipesService.toggleTag(tag);
   }
 
-  onTogglePrepTime(range: string): void {
-    this.recipesService.togglePrepTime(range);
+  onToggleTotalTime(range: string): void {
+    this.recipesService.toggleTotalTime(range);
+  }
+
+  totalTime(recipe: Recipe): number {
+    return totalTimeMinutes(recipe);
   }
 
   onRecipeClick(recipe: Recipe): void {
@@ -92,7 +96,7 @@ export class RecipeListComponent implements OnInit {
 
   onClearFilters(): void {
     this.recipesService.setCategory(null);
-    this.recipesService.setPrepTime(null);
+    this.recipesService.setTotalTime(null);
   }
 
   getPreview(content: string): string {

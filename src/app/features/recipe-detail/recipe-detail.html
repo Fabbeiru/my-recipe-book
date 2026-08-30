@@ -14,6 +14,28 @@
     </svg>
 </ng-template>
 
+<ng-template #timeBlock let-recipe>
+    <div class="panel-section">
+        <div class="panel-label">Tiempo</div>
+        @if (timeParts(recipe).length === 1) {
+        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="clockIcon" />{{ recipe.prepTimeMinutes }} min</span>
+        } @else {
+        <div class="time-breakdown">
+            @for (part of timeParts(recipe); track part.label) {
+            <span class="time-row">
+                <span class="time-row__label">{{ part.label }}</span>
+                <span class="time-row__value">{{ part.minutes }} min</span>
+            </span>
+            }
+            <span class="time-row time-row--total">
+                <span class="time-row__label">Total</span>
+                <span class="time-row__value">{{ totalTime(recipe) }} min</span>
+            </span>
+        </div>
+        }
+    </div>
+</ng-template>
+
 <div class="detail-view">
 
     @if (isLoading()) {
@@ -51,10 +73,7 @@
                         <div class="panel-label">Categoría</div>
                         <category-badge [category]="recipe.category" />
                     </div>
-                    <div class="panel-section">
-                        <div class="panel-label">Tiempo</div>
-                        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="clockIcon" />{{ recipe.prepTimeMinutes }} min</span>
-                    </div>
+                    <ng-container *ngTemplateOutlet="timeBlock; context: { $implicit: recipe }" />
                     <div class="panel-section">
                         <div class="panel-label">Porciones</div>
                         <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }}</span>
@@ -86,10 +105,7 @@
                             <div class="panel-label">Categoría</div>
                             <category-badge [category]="recipe.category" />
                         </div>
-                        <div class="panel-section">
-                            <div class="panel-label">Tiempo</div>
-                            <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="clockIcon" />{{ recipe.prepTimeMinutes }} min</span>
-                        </div>
+                        <ng-container *ngTemplateOutlet="timeBlock; context: { $implicit: recipe }" />
                         <div class="panel-section">
                             <div class="panel-label">Porciones</div>
                             <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }}</span>

@@ -7,7 +7,7 @@ import { RecipesService } from '../../core/services/recipes';
 import { CategoryBadgeComponent } from '../../shared/components/category-badge/category-badge';
 import { TagBadgeComponent } from '../../shared/components/tag-badge/tag-badge';
 import { MarkdownRendererComponent, MarkdownHeading } from '../../shared/components/markdown-renderer/markdown-renderer';
-import { Recipe, RecipeCategory } from '../../shared/models/recipe';
+import { Recipe, RecipeCategory, TimePart, recipeTimeParts, totalTimeMinutes } from '../../shared/models/recipe';
 import { SkeletonDetailComponent } from '../../shared/components/skeleton-detail/skeleton-detail';
 
 const CATEGORY_LABELS: Record<RecipeCategory, string> = {
@@ -88,5 +88,13 @@ export class RecipeDetailComponent {
 
   categoryLabel(category: RecipeCategory): string {
     return CATEGORY_LABELS[category];
+  }
+
+  timeParts(recipe: Recipe): TimePart[] {
+    return recipeTimeParts(recipe);
+  }
+
+  totalTime(recipe: Recipe): number {
+    return totalTimeMinutes(recipe);
   }
 }

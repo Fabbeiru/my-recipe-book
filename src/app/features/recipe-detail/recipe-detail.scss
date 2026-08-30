@@ -154,6 +154,36 @@
 	gap: 7px;
 }
 
+.time-breakdown {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 12px;
+	color: var(--text-secondary);
+}
+
+.time-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.time-row__label {
+	color: var(--text-muted);
+}
+
+.time-row--total {
+	margin-top: 4px;
+	padding-top: 5px;
+	border-top: 1px solid var(--border);
+	font-weight: 600;
+	color: var(--text-primary);
+
+	.time-row__label {
+		color: var(--text-secondary);
+	}
+}
+
 .meta-icon {
 	width: 18px;
 	height: 18px;

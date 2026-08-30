@@ -25,9 +25,9 @@ export class SidebarComponent {
 
   readonly selectedCategory = this.recipesService.selectedCategory;
   readonly selectedTags = this.recipesService.selectedTags;
-  readonly selectedPrepTime = this.recipesService.selectedPrepTime;
+  readonly selectedTotalTime = this.recipesService.selectedTotalTime;
   readonly allTags = this.recipesService.allTags;
-  readonly allPrepTimeRanges = this.recipesService.allPrepTimeRanges;
+  readonly allTotalTimeRanges = this.recipesService.allTotalTimeRanges;
   readonly countByCategory = this.recipesService.recipesCountByCategory;
 
   readonly totalRecipes = computed(() =>
@@ -48,7 +48,7 @@ export class SidebarComponent {
     this.recipesService.toggleTag(tag);
   }
 
-  onTogglePrepTime(range: string): void {
-    this.recipesService.togglePrepTime(range);
+  onToggleTotalTime(range: string): void {
+    this.recipesService.toggleTotalTime(range);
   }
 }

@@ -2,17 +2,18 @@ import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
-import { Recipe, RecipeCategory } from '../../shared/models/recipe';
+import { Recipe, RecipeCategory, totalTimeMinutes } from '../../shared/models/recipe';
 
-const PREP_TIME_RANGES = [
+const TOTAL_TIME_RANGES = [
   { value: '0-15', label: 'Hasta 15 min', max: 15 },
   { value: '15-30', label: '15-30 min', max: 30 },
   { value: '30-60', label: '30-60 min', max: 60 },
   { value: '60+', label: 'Más de 1 hora', max: Infinity },
 ];
 
-function prepTimeRangeFor(minutes: number): string {
-  return PREP_TIME_RANGES.find(r => minutes <= r.max)!.value;
+function totalTimeRangeFor(recipe: Recipe): string {
+  const minutes = totalTimeMinutes(recipe);
+  return TOTAL_TIME_RANGES.find(r => minutes <= r.max)!.value;
 }
 
 @Injectable({
@@ -22,7 +23,7 @@ export class RecipesService {
   private readonly _recipes = signal<Recipe[]>([]);
   private readonly _selectedCategory = signal<RecipeCategory | null>(null);
   private readonly _selectedTags = signal<string[]>([]);
-  private readonly _selectedPrepTime = signal<string | null>(null);
+  private readonly _selectedTotalTime = signal<string | null>(null);
   private readonly _searchQuery = signal<string>('');
   private readonly _loading = signal(false);
 
@@ -30,7 +31,7 @@ export class RecipesService {
   readonly allRecipes = this._recipes.asReadonly();
   readonly selectedCategory = this._selectedCategory.asReadonly();
   readonly selectedTags = this._selectedTags.asReadonly();
-  readonly selectedPrepTime = this._selectedPrepTime.asReadonly();
+  readonly selectedTotalTime = this._selectedTotalTime.asReadonly();
   readonly searchQuery = this._searchQuery.asReadonly();
 
   readonly filteredRecipes = computed(() => {
@@ -46,9 +47,9 @@ export class RecipesService {
       recipes = recipes.filter(r => tags.every(t => r.tags.includes(t)));
     }
 
-    const prepTime = this._selectedPrepTime();
-    if (prepTime) {
-      recipes = recipes.filter(r => prepTimeRangeFor(r.prepTimeMinutes) === prepTime);
+    const totalTime = this._selectedTotalTime();
+    if (totalTime) {
+      recipes = recipes.filter(r => totalTimeRangeFor(r) === totalTime);
     }
 
     const query = this._searchQuery().toLowerCase().trim();
@@ -63,10 +64,10 @@ export class RecipesService {
     return recipes;
   });
 
-  /** Rangos de tiempo de preparación presentes en las recetas. */
-  readonly allPrepTimeRanges = computed(() => {
-    const present = new Set(this._recipes().map(r => prepTimeRangeFor(r.prepTimeMinutes)));
-    return PREP_TIME_RANGES.filter(r => present.has(r.value));
+  /** Rangos de tiempo total presentes en las recetas. */
+  readonly allTotalTimeRanges = computed(() => {
+    const present = new Set(this._recipes().map(r => totalTimeRangeFor(r)));
+    return TOTAL_TIME_RANGES.filter(r => present.has(r.value));
   });
 
   readonly allTags = computed(() => {
@@ -153,12 +154,12 @@ export class RecipesService {
     this._selectedTags.set(updated);
   }
 
-  setPrepTime(range: string | null): void {
-    this._selectedPrepTime.set(range);
+  setTotalTime(range: string | null): void {
+    this._selectedTotalTime.set(range);
   }
 
-  togglePrepTime(range: string): void {
-    this.setPrepTime(this._selectedPrepTime() === range ? null : range);
+  toggleTotalTime(range: string): void {
+    this.setTotalTime(this._selectedTotalTime() === range ? null : range);
   }
 
   setSearchQuery(query: string): void {
@@ -168,7 +169,7 @@ export class RecipesService {
   clearFilters(): void {
     this._selectedCategory.set(null);
     this._selectedTags.set([]);
-    this._selectedPrepTime.set(null);
+    this._selectedTotalTime.set(null);
     this._searchQuery.set('');
   }
 
