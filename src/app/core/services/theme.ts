@@ -2,32 +2,31 @@ import { Injectable, signal, effect } from '@angular/core';
 
 export type Theme = 'light' | 'dark';
 
+const STORAGE_KEY = 'theme';
+
 @Injectable({
   providedIn: 'root'
 })
 export class ThemeService {
-  private readonly _theme = signal<Theme>(this.getInitialTheme());
-  readonly theme = this._theme.asReadonly();
-  readonly isDark = () => this._theme() === 'dark';
+  private readonly media = window.matchMedia('(prefers-color-scheme: dark)');
+  // Solo hay valor guardado si la persona ha pulsado el botón: mientras no,
+  // se sigue al sistema, también si cambia con la página abierta.
+  private readonly saved = signal<Theme | null>(localStorage.getItem(STORAGE_KEY) as Theme | null);
+  private readonly systemDark = signal(this.media.matches);
+
+  readonly theme = () => this.saved() ?? (this.systemDark() ? 'dark' : 'light');
+  readonly isDark = () => this.theme() === 'dark';
 
   constructor() {
+    this.media.addEventListener?.('change', e => this.systemDark.set(e.matches));
     effect(() => {
-      const theme = this._theme();
-      const html = document.documentElement;
-      html.classList.toggle('dark', theme === 'dark');
-      localStorage.setItem('theme', theme);
+      document.documentElement.classList.toggle('dark', this.isDark());
     });
   }
 
   toggle(): void {
-    this._theme.update(t => t === 'light' ? 'dark' : 'light');
-  }
-
-  private getInitialTheme(): Theme {
-    const saved = localStorage.getItem('theme') as Theme | null;
-    if (saved) return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
+    const next: Theme = this.isDark() ? 'light' : 'dark';
+    localStorage.setItem(STORAGE_KEY, next);
+    this.saved.set(next);
   }
 }

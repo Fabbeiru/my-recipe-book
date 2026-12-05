@@ -1,12 +1,6 @@
-<div class="not-found">
-    <div class="not-found-card">
-        <div class="error-code">404</div>
-        <h1 class="title">Página no encontrada</h1>
-        <p class="description">
-            La página que buscas no existe o ha sido movida.
-        </p>
-        <button class="home-btn" (click)="goHome()">
-            ← Volver al inicio
-        </button>
-    </div>
-</div>
+<section class="page not-found" aria-labelledby="nf-title">
+    <empty-pan [size]="180" />
+    <h1 id="nf-title" class="title">Esta página no está en el recetario</h1>
+    <p class="text">Puede que el enlace esté mal escrito o que la página ya no exista.</p>
+    <a class="btn btn-dark" routerLink="/recipes">Ver todas las recetas</a>
+</section>

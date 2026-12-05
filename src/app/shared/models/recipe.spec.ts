@@ -1,5 +1,6 @@
 import {
-  Ingredient, Recipe, formatAmount, formatIngredient, normalizeText, recipeMatches, servingsLabel,
+  Ingredient, Recipe, formatAmount, formatIngredient, ingredientPhrase, matchingIngredient, normalizeText,
+  recipeMatches, servingsLabel, highlightParts, minutesParts, formatMinutes,
 } from './recipe';
 
 describe('formatAmount', () => {
@@ -37,30 +38,42 @@ describe('formatIngredient', () => {
   const huevo: Ingredient = { qty: 1, item: 'huevo grande', plural: 'huevos grandes' };
   const leche: Ingredient = { qty: 386, unit: 'g', item: 'leche entera', alt: { qty: 1.5, unit: 'taza' } };
 
-  it('cantidad con unidad lleva "de"', () => {
-    expect(formatIngredient(leche)).toEqual({ amount: '386 g', name: 'de leche entera', detail: ' (1½ tazas)' });
+  it('separa cifra y unidad, sin "de" porque va en columna', () => {
+    expect(formatIngredient(leche)).toEqual({
+      amount: { number: '386', unit: 'g' }, name: 'leche entera', extras: ['1½ tazas'],
+    });
   });
 
   it('escala la cantidad y también la equivalencia', () => {
-    expect(formatIngredient(leche, 2)).toEqual({ amount: '772 g', name: 'de leche entera', detail: ' (3 tazas)' });
+    expect(formatIngredient(leche, 2)).toEqual({
+      amount: { number: '772', unit: 'g' }, name: 'leche entera', extras: ['3 tazas'],
+    });
   });
 
   it('por piezas usa el plural al pasar de una', () => {
     expect(formatIngredient(huevo).name).toBe('huevo grande');
-    expect(formatIngredient(huevo, 2)).toMatchObject({ amount: '2', name: 'huevos grandes' });
-    expect(formatIngredient(huevo, 0.5)).toMatchObject({ amount: '½', name: 'huevo grande' });
+    expect(formatIngredient(huevo, 2)).toMatchObject({ amount: { number: '2', unit: '' }, name: 'huevos grandes' });
+    expect(formatIngredient(huevo, 0.5)).toMatchObject({ amount: { number: '½', unit: '' }, name: 'huevo grande' });
   });
 
   it('sin cantidad no escala y va en mayúscula', () => {
     const sirope: Ingredient = { item: 'sirope de arce', note: 'para servir' };
-    expect(formatIngredient(sirope, 3)).toEqual({ amount: null, name: 'Sirope de arce', detail: ', para servir' });
+    expect(formatIngredient(sirope, 3)).toEqual({ amount: null, name: 'Sirope de arce', extras: ['para servir'] });
   });
 
-  it('equivalencia y nota juntas', () => {
+  it('equivalencia y nota, en orden', () => {
     const mantequilla: Ingredient = {
       qty: 21, unit: 'g', item: 'mantequilla', alt: { qty: 2, unit: 'cucharada' }, note: 'y un poco más para servir',
     };
-    expect(formatIngredient(mantequilla).detail).toBe(' (2 cucharadas), y un poco más para servir');
+    expect(formatIngredient(mantequilla).extras).toEqual(['2 cucharadas', 'y un poco más para servir']);
+  });
+});
+
+describe('ingredientPhrase', () => {
+  it('con unidad lleva "de"; por piezas, plural; sin cantidad, el nombre', () => {
+    expect(ingredientPhrase({ qty: 60, unit: 'g', item: 'copos de avena' })).toBe('60 g de copos de avena');
+    expect(ingredientPhrase({ qty: 2, item: 'huevo', plural: 'huevos' })).toBe('2 huevos');
+    expect(ingredientPhrase({ item: 'sal' })).toBe('sal');
   });
 });
 
@@ -94,5 +107,41 @@ describe('recipeMatches', () => {
     expect(recipeMatches(recipe, 'saludable')).toBe(true);
     expect(recipeMatches(recipe, 'avena')).toBe(true);
     expect(recipeMatches(recipe, 'chocolate')).toBe(false);
+  });
+});
+
+describe('matchingIngredient', () => {
+  const recipe = {
+    title: 'Batido', summary: '', tags: [],
+    ingredients: [{ qty: 1, item: 'plátano' }, { qty: 2, unit: 'cucharada', item: 'copos de avena' }],
+  } as unknown as Recipe;
+
+  it('devuelve el primer ingrediente que coincide, sin tildes', () => {
+    expect(matchingIngredient(recipe, 'avena')?.item).toBe('copos de avena');
+    expect(matchingIngredient(recipe, normalizeText('platano'))?.item).toBe('plátano');
+    expect(matchingIngredient(recipe, 'batido')).toBeUndefined();
+  });
+});
+
+describe('highlightParts', () => {
+  it('resalta sin tildes ni mayúsculas y conserva el texto original', () => {
+    expect(highlightParts('Batido de Plátano', 'platano')).toEqual([
+      { text: 'Batido de ', match: false },
+      { text: 'Plátano', match: true },
+    ]);
+  });
+
+  it('varias apariciones y sin búsqueda', () => {
+    expect(highlightParts('avena y más avena', 'avena').filter(p => p.match).length).toBe(2);
+    expect(highlightParts('Tortitas', '')).toEqual([{ text: 'Tortitas', match: false }]);
+  });
+});
+
+describe('minutos', () => {
+  it('por debajo de una hora en minutos; por encima, horas y minutos', () => {
+    expect(formatMinutes(44)).toBe('44 min');
+    expect(formatMinutes(60)).toBe('1 h');
+    expect(formatMinutes(80)).toBe('1 h 20 min');
+    expect(minutesParts(80)).toEqual({ number: '1 h 20', unit: 'min' });
   });
 });

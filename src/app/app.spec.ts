@@ -28,6 +28,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.logo')?.textContent).toContain('my recipe book');
+    // Solo el logo, sin texto visible: el nombre lo lleva el enlace
+    expect(compiled.querySelector('a.logo')?.getAttribute('aria-label')).toContain('my recipe book');
   });
 });

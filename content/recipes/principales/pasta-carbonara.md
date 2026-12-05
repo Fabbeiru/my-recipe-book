@@ -1,7 +1,6 @@
 ---
 title: Pasta a la carbonara
 summary: "La auténtica no lleva nata: la cremosidad viene del huevo y el queso."
-image: assets/images/recipes/pasta-carbonara.svg
 servings: 2
 prepTimeMinutes: 10
 cookTimeMinutes: 15

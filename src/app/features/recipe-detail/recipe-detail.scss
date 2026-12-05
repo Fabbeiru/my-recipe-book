@@ -1,458 +1,459 @@
-.detail-view {
-	display: flex;
-	flex-direction: column;
-	background: var(--bg-secondary);
+// Móvil primero. La barra "Ingredientes | Pasos" se queda pegada bajo la
+// cabecera (60px en móvil, 72px desde 640px) hasta que hay dos columnas.
+$header-compact: 60px;
+$header-regular: 72px;
+$section-nav: 61px;
+
+:host {
+	display: block;
 }
 
-.breadcrumb {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 12px;
-	color: var(--text-muted);
-	flex-shrink: 0;
+.detail {
+	padding-bottom: 48px;
 }
 
-.bc-link {
-	color: var(--text-tertiary);
-	cursor: pointer;
-	padding: 3px 6px;
-	margin: -3px -6px;
-	border-radius: 5px;
-	transition: background 0.1s, color 0.1s;
-
-	&:hover {
-		background: var(--bg-tertiary);
-		color: var(--accent);
-	}
-}
-
-.bc-sep {
-	display: flex;
-	color: var(--border);
-}
-
-.bc-current {
-	color: var(--text-primary);
-	font-weight: 500;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.detail-outer {
-	padding: 32px 24px;
-	display: flex;
-	flex-direction: column;
-}
-
-.centered-layout {
-	max-width: 1000px;
-	width: 100%;
-	min-width: 0;
-	margin: 0 auto;
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-}
-
-.panel-meta-top {
+// ── Cabecera ──────────────────────────────────────────────
+.crumbs {
 	display: none;
 }
 
-.detail-main {
-	display: flex;
-	gap: 24px;
-	align-items: flex-start;
-	min-width: 0;
-}
-
-.detail-content {
-	flex: 1;
-	min-width: 0;
+.hero-photo {
 	width: 100%;
-	background: var(--bg-primary);
-	border: 1px solid var(--border);
-	border-radius: 12px;
-	padding: 28px 32px;
+	aspect-ratio: 4 / 3;
 }
 
-.detail-image {
-	width: 100%;
-	max-height: 320px;
-	object-fit: cover;
-	border-radius: 8px;
-	margin-bottom: 20px;
-	background: var(--bg-tertiary);
-}
-
-.detail-title {
-	font-size: 24px;
-	font-weight: 600;
-	color: var(--text-primary);
-	margin-bottom: 16px;
-}
-
-.detail-summary {
-	font-size: 14px;
-	line-height: 1.6;
-	color: var(--text-secondary);
-	margin: -8px 0 16px;
-}
-
-.divider {
-	border: none;
-	border-top: 1px solid var(--border);
-	margin-bottom: 24px;
-}
-
-.detail-panel {
-	width: 200px;
-	flex-shrink: 0;
+.intro {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	position: sticky;
-	top: 0;
+	padding: 20px var(--page-pad) 0;
 }
 
-.panel-card--meta {
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.panel-card {
-	background: var(--bg-primary);
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	padding: 14px;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
-}
-
-.panel-card--desktop-meta {
-	display: flex;
-}
-
-.panel-section {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.panel-label {
-	font-size: 10px;
+.eyebrow {
+	align-self: flex-start;
+	font-size: .875rem;
 	font-weight: 600;
-	color: var(--text-muted);
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
+	color: var(--accent);
+	text-decoration: none;
+	padding-block: 4px;
 }
 
-.panel-date {
-	font-size: 12px;
+.title {
+	font-size: 2.125rem;
+	font-weight: 800;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+}
+
+.summary {
 	color: var(--text-secondary);
+	max-width: 60ch;
 }
 
-.panel-date--icon {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-}
+.stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-top: 8px;
 
-.time-breakdown {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	font-size: 12px;
-	color: var(--text-secondary);
-}
-
-.time-row {
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-}
-
-.time-row__label {
-	color: var(--text-muted);
-}
-
-.time-row--total {
-	margin-top: 4px;
-	padding-top: 5px;
-	border-top: 1px solid var(--border);
-	font-weight: 600;
-	color: var(--text-primary);
-
-	.time-row__label {
-		color: var(--text-secondary);
+	&.stats--single {
+		grid-template-columns: minmax(0, 220px);
 	}
 }
 
-.meta-icon {
-	width: 18px;
-	height: 18px;
-	flex-shrink: 0;
-}
-
-.panel-tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-}
-
-.toc-links {
+.stat {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: var(--bg-secondary);
+
+	dt {
+		font-size: .875rem;
+		font-weight: 600;
+		color: var(--text-secondary);
+	}
+
+	dd {
+		display: flex;
+		align-items: baseline;
+		gap: 4px;
+	}
 }
 
-.toc-link {
-	border: none;
-	background: transparent;
-	color: var(--text-tertiary);
-	font-size: 12px;
-	text-align: left;
-	padding: 4px 6px;
-	margin: 0 -6px;
-	border-radius: 5px;
-	cursor: pointer;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	transition: background 0.1s, color 0.1s;
+.stat-number {
+	font-size: 1.75rem;
+	font-weight: 800;
+	line-height: 1;
+}
 
-	&:hover {
-		background: var(--bg-tertiary);
+.stat-unit {
+	font-size: .9375rem;
+	font-weight: 600;
+}
+
+.stat--total {
+	background: var(--accent-light);
+
+	dt {
+		color: var(--accent-text);
+	}
+
+	dd {
 		color: var(--accent);
 	}
-
-	&--sub {
-		padding-left: 16px;
-		font-size: 11.5px;
-		color: var(--text-muted);
-	}
 }
 
-.related-links {
+// ── Barra de secciones (móvil y tableta) ──────────────────
+.section-nav {
+	position: sticky;
+	top: calc(#{$header-compact} + env(safe-area-inset-top));
+	z-index: 10;
+	margin-top: 24px;
+	padding: 8px var(--page-pad);
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
+	gap: 8px;
+	background: var(--bg-primary);
+	border-block: 1px solid var(--border-subtle);
 
-.related-link {
-	font-size: 12px;
-	padding: 5px 10px;
-	border-radius: 6px;
-	border: 1px solid var(--accent-border);
-	background: var(--accent-light);
-	color: var(--accent-text);
-	cursor: pointer;
-	text-align: left;
-	transition: opacity 0.1s;
-	width: 100%;
+	a {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 44px;
+		border-radius: var(--radius-full);
+		font-size: .9375rem;
+		font-weight: 600;
+		color: var(--text-primary);
+		text-decoration: none;
 
-	&:hover {
-		opacity: 0.85;
-	}
-}
-
-.sources {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.source-link {
-	font-size: 11px;
-	color: var(--accent);
-	text-decoration: none;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-
-	&:hover {
-		text-decoration: underline;
-	}
-}
-
-.not-found {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	min-height: 60vh;
-	gap: 12px;
-	color: var(--text-tertiary);
-
-	button {
-		padding: 8px 16px;
-		border-radius: 6px;
-		border: 1px solid var(--border);
-		background: var(--bg-primary);
-		cursor: pointer;
-		font-size: 13px;
-		color: var(--text-secondary);
-
-		&:hover {
-			background: var(--bg-tertiary);
+		&[aria-current='true'] {
+			background: var(--inverse-bg);
+			color: var(--inverse-text);
 		}
 	}
 }
 
-@media (max-width: 768px) {
-	.panel-card--desktop-meta {
-		display: none;
-	}
+// Los títulos a los que salta la barra no deben quedar debajo de ella.
+// El markdown (h2 de pasos y consejos) lee la misma variable.
+.detail {
+	--anchor-offset: calc(#{$header-compact + $section-nav + 16px} + env(safe-area-inset-top));
 }
 
-@media (max-width: 768px) {
-	.detail-outer {
-		padding: 16px 16px 28px;
-	}
-
-	.panel-meta-top {
-		display: block;
-	}
-
-	.panel-card--meta {
-		flex-direction: row;
-		flex-wrap: wrap;
-		gap: 16px;
-
-		.panel-section {
-			flex: 1;
-			min-width: 90px;
-		}
-	}
-
-	.detail-main {
-		flex-direction: column;
-	}
-
-	.detail-panel {
-		width: 100%;
-		position: static;
-	}
-
-	.detail-content {
-		padding: 20px 16px;
-	}
+#ingredientes {
+	scroll-margin-top: var(--anchor-offset);
 }
 
-@media (min-width: 1440px) {
-	.detail-title {
-		font-size: 28px;
-	}
-
-	.detail-content {
-		padding: 34px 40px;
-	}
-
-	.detail-panel {
-		width: 230px;
-	}
-
-	.panel-label {
-		font-size: 11px;
-	}
-
-	.panel-date,
-	.related-link {
-		font-size: 13px;
-	}
-
-	.breadcrumb {
-		font-size: 13px;
-	}
+// ── Cuerpo ────────────────────────────────────────────────
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 32px;
+	padding: 24px var(--page-pad) 0;
 }
-// ── Ingredientes y raciones ────────────────────────────────
-// Estilo provisional, alineado con el resto del detalle: el rediseño
-// visual (punto 4) lo rehace junto con todo lo demás.
+
+.section-title {
+	font-size: 1.625rem;
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+}
+
 .ingredients {
-	margin-bottom: 24px;
-	scroll-margin-top: 80px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
 .ingredients-head {
 	display: flex;
-	align-items: center;
+	align-items: baseline;
 	justify-content: space-between;
 	gap: 12px;
 	flex-wrap: wrap;
-	margin-bottom: 8px;
-}
-
-.ingredients-title {
-	font-size: 15px;
-	font-weight: 600;
-	color: var(--text-primary);
 }
 
 .servings {
-	display: inline-flex;
-	align-items: center;
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	overflow: hidden;
-}
+	font-size: .9375rem;
+	color: var(--text-secondary);
 
-.servings-btn {
-	width: 36px;
-	height: 36px;
-	font-size: 16px;
-	color: var(--text-primary);
-	background: var(--bg-tertiary);
-	cursor: pointer;
-
-	&:disabled {
-		color: var(--text-muted);
-		cursor: not-allowed;
+	b {
+		color: var(--text-primary);
 	}
 }
 
-.servings-value {
-	min-width: 104px;
-	padding: 0 10px;
-	text-align: center;
-	font-size: 13px;
-	color: var(--text-primary);
-	font-variant-numeric: tabular-nums;
-}
+.scale {
+	display: flex;
+	padding: 3px;
+	border-radius: var(--radius-full);
+	background: var(--bg-secondary);
 
-.servings-note {
-	font-size: 12px;
-	color: var(--text-tertiary);
-	margin-bottom: 8px;
-}
+	button {
+		flex: 1;
+		height: 42px;
+		padding: 0 14px;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: var(--text-secondary);
+		font-size: .9375rem;
+		font-weight: 600;
+		transition: background-color .15s var(--ease-standard), color .15s var(--ease-standard);
 
-.servings-reset {
-	color: var(--accent-text);
-	text-decoration: underline;
-	cursor: pointer;
+		&[aria-checked='true'] {
+			background: var(--bg-primary);
+			color: var(--text-primary);
+			box-shadow: var(--shadow-raised);
+		}
+
+		@media (hover: hover) {
+			&:hover:not([aria-checked='true']) {
+				color: var(--text-primary);
+			}
+		}
+	}
 }
 
 .ingredient-list {
-	list-style: disc;
-	padding-left: 20px;
-	font-size: 13px;
-	line-height: 1.7;
+	list-style: none;
+	padding: 0;
+}
+
+.ingredient {
+	display: grid;
+	grid-template-columns: 72px minmax(0, 1fr);
+	gap: 10px;
+	align-items: baseline;
+	padding-block: 11px;
+	border-bottom: 1px solid var(--border-subtle);
+	line-height: 1.4;
+}
+
+.amount b {
+	font-size: 1.0625rem;
+}
+
+.unit,
+.extra {
 	color: var(--text-secondary);
 }
 
-.ingredient-amount {
-	color: var(--text-primary);
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-
-.ingredient-detail {
-	color: var(--text-tertiary);
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+	min-width: 0;
 }
 
 .content-error {
-	font-size: 13px;
-	color: var(--text-tertiary);
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	color: var(--text-secondary);
+}
+
+.extras {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding-top: 16px;
+	border-top: 1px solid var(--border-subtle);
+	font-size: .9375rem;
+	color: var(--text-secondary);
+}
+
+.tags {
+	list-style: none;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		height: 36px;
+		padding: 0 12px;
+		border-radius: var(--radius-full);
+		background: var(--bg-secondary);
+		color: var(--text-primary);
+		font-weight: 600;
+		text-decoration: none;
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--bg-tertiary);
+				color: var(--text-primary);
+			}
+		}
+	}
+}
+
+// ── Relacionadas ──────────────────────────────────────────
+.related {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-top: 48px;
+	padding-inline: var(--page-pad);
+}
+
+.related-cards {
+	list-style: none;
+	margin: 0 calc(-1 * var(--page-pad));
+	padding: 0 var(--page-pad) 4px;
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 156px;
+	gap: 14px;
+	overflow-x: auto;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+// ── No existe ─────────────────────────────────────────────
+.missing {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 12px;
+	padding-block: 48px 64px;
+}
+
+.missing-title {
+	margin-top: 8px;
+	font-size: 1.625rem;
+	font-weight: 800;
+	line-height: 1.15;
+}
+
+.missing-text {
+	max-width: 46ch;
+	color: var(--text-secondary);
+	margin-bottom: 8px;
+}
+
+// ── ≥ 640px: foto y título lado a lado ────────────────────
+@media (min-width: 640px) {
+	.detail {
+		max-width: var(--page-max);
+		margin: 0 auto;
+		padding: 24px var(--page-pad) 64px;
+	}
+
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		column-gap: 40px;
+		row-gap: 24px;
+		align-items: center;
+	}
+
+	.crumbs {
+		grid-column: 1 / -1;
+		display: flex;
+		gap: 8px;
+		font-size: .9375rem;
+		color: var(--text-secondary);
+	}
+
+	.hero-photo {
+		aspect-ratio: 1 / 1;
+		border-radius: var(--radius-xl);
+	}
+
+	.intro {
+		padding: 0;
+		gap: 16px;
+	}
+
+	.title {
+		font-size: clamp(2.25rem, 4.2vw, 3.25rem);
+		line-height: 1.02;
+	}
+
+	.summary {
+		font-size: 1.1875rem;
+	}
+
+	.stats {
+		grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+	}
+
+	.stat {
+		padding: 14px 16px;
+		border-radius: var(--radius-lg);
+	}
+
+	.stat-number {
+		font-size: 2rem;
+	}
+
+	.section-nav {
+		top: $header-regular;
+		margin-inline: calc(-1 * var(--page-pad));
+		margin-top: 32px;
+	}
+
+	.detail {
+		--anchor-offset: #{$header-regular + $section-nav + 16px};
+	}
+
+	.body {
+		padding: 32px 0 0;
+		gap: 48px;
+	}
+
+	.section-title {
+		font-size: 1.875rem;
+	}
+
+	.related {
+		margin-top: 64px;
+		padding-inline: 0;
+		gap: 20px;
+	}
+
+	.related-cards {
+		margin: 0;
+		padding: 0;
+		grid-auto-flow: row;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+		overflow: visible;
+	}
+}
+
+// ── ≥ 1024px: ingredientes y pasos en dos columnas ────────
+@media (min-width: 1024px) {
+	.hero {
+		column-gap: 48px;
+	}
+
+	.section-nav {
+		display: none;
+	}
+
+	.detail {
+		--anchor-offset: #{$header-regular + 16px};
+	}
+
+	.body {
+		display: grid;
+		grid-template-columns: 380px minmax(0, 1fr);
+		gap: 64px;
+		align-items: start;
+		padding-top: 48px;
+	}
+
+	.related-cards {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
 }

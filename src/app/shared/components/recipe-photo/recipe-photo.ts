@@ -16,7 +16,7 @@ import { Component, input } from '@angular/core';
     }
   `,
   styles: `
-    :host { display: block; overflow: hidden; }
+    :host { display: block; overflow: hidden; background: var(--bg-secondary); }
     img, .photo-pending { width: 100%; height: 100%; }
     img { object-fit: cover; }
     .photo-pending { border-radius: inherit; }

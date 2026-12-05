@@ -1,217 +1,122 @@
-<ng-template #clockIcon>
-    <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3.5 2" />
-    </svg>
-</ng-template>
+@if (isLoading()) {
+<detail-skeleton />
 
-<ng-template #usersIcon>
-    <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-</ng-template>
+} @else if (recipe(); as recipe) {
+<article class="detail">
 
-<ng-template #timeBlock let-recipe>
-    <div class="panel-section">
-        <div class="panel-label">Tiempo</div>
-        @if (timeParts(recipe).length === 1) {
-        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="clockIcon" />{{ recipe.prepTimeMinutes }} min</span>
-        } @else {
-        <div class="time-breakdown">
-            @for (part of timeParts(recipe); track part.label) {
-            <span class="time-row">
-                <span class="time-row__label">{{ part.label }}</span>
-                <span class="time-row__value">{{ part.minutes }} min</span>
-            </span>
-            }
-            <span class="time-row time-row--total">
-                <span class="time-row__label">Total</span>
-                <span class="time-row__value">{{ totalTime(recipe) }} min</span>
-            </span>
-        </div>
-        }
-    </div>
-</ng-template>
+    <!-- ── Cabecera: foto + título + tiempos ─────────────── -->
+    <div class="hero">
+        <nav class="crumbs" aria-label="Migas de pan">
+            <a routerLink="/recipes">Recetas</a>
+            <span aria-hidden="true">/</span>
+            <a routerLink="/recipes" [queryParams]="{ categoria: recipe.category }">{{ category()!.plural }}</a>
+        </nav>
 
-<div class="detail-view">
+        <recipe-photo class="hero-photo" [src]="recipe.image" [alt]="recipe.title" [eager]="true" />
 
-    @if (isLoading()) {
-    <div class="detail-outer">
-        <skeleton-detail />
-    </div>
-    } @else if (recipe(); as recipe) {
-
-    <div class="detail-outer">
-        <div class="centered-layout">
-
-            <div class="breadcrumb">
-                <span class="bc-link" (click)="goBack()">Inicio</span>
-                <span class="bc-sep">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                        <path d="m9 18 6-6-6-6" />
-                    </svg>
-                </span>
-                <span class="bc-link" (click)="goToCategory(recipe.category)">
-                    {{ categoryLabel(recipe.category) }}
-                </span>
-                <span class="bc-sep">
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                        <path d="m9 18 6-6-6-6" />
-                    </svg>
-                </span>
-                <span class="bc-current">{{ recipe.title }}</span>
-            </div>
-
-            <!-- Panel meta — en desktop va dentro del aside via CSS order,
-         en móvil aparece arriba porque está antes en el DOM -->
-            <div class="panel-meta-top">
-                <div class="panel-card panel-card--meta">
-                    <div class="panel-section">
-                        <div class="panel-label">Categoría</div>
-                        <category-badge [category]="recipe.category" />
-                    </div>
-                    <ng-container *ngTemplateOutlet="timeBlock; context: { $implicit: recipe }" />
-                    <div class="panel-section">
-                        <div class="panel-label">Rinde</div>
-                        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }} {{ servingsLabel(recipe, recipe.servings) }}</span>
-                    </div>
-                    @if (recipe.tags.length > 0) {
-                    <div class="panel-section">
-                        <div class="panel-label">Tags</div>
-                        <div class="panel-tags">
-                            @for (tag of recipe.tags; track tag) {
-                            <tag-badge [tag]="tag" />
-                            }
-                        </div>
-                    </div>
-                    }
+        <div class="intro">
+            <a class="eyebrow" routerLink="/recipes" [queryParams]="{ categoria: recipe.category }">{{ category()!.label }}</a>
+            <h1 class="title">{{ recipe.title }}</h1>
+            <p class="summary">{{ recipe.summary }}</p>
+            <dl class="stats" [class.stats--single]="stats().length === 1">
+                @for (s of stats(); track s.label) {
+                <div class="stat" [class.stat--total]="s.total">
+                    <dt>{{ s.label }}</dt>
+                    <dd><span class="stat-number tabular">{{ s.number }}</span> <span class="stat-unit">{{ s.unit }}</span></dd>
                 </div>
-            </div>
-
-            <div class="detail-main">
-                <div class="detail-content">
-                    <img class="detail-image" [src]="recipe.image" [alt]="recipe.title">
-                    <h1 class="detail-title">{{ recipe.title }}</h1>
-                    <p class="detail-summary">{{ recipe.summary }}</p>
-                    <hr class="divider" />
-
-                    <section class="ingredients" id="ingredientes" aria-labelledby="ingredientes-title">
-                        <div class="ingredients-head">
-                            <h2 id="ingredientes-title" class="ingredients-title">Ingredientes</h2>
-                            <div class="servings" role="group" aria-label="Raciones">
-                                <button type="button" class="servings-btn" (click)="changeServings(-1)"
-                                    [disabled]="servings() <= 1" aria-label="Quitar una">−</button>
-                                <span class="servings-value" aria-live="polite">
-                                    {{ servings() }} {{ servingsLabel(recipe, servings()) }}
-                                </span>
-                                <button type="button" class="servings-btn" (click)="changeServings(1)"
-                                    [disabled]="servings() >= maxServings" aria-label="Añadir una">+</button>
-                            </div>
-                        </div>
-                        @if (isScaled()) {
-                        <p class="servings-note">
-                            Cantidades ajustadas; la receta original es para {{ recipe.servings }} {{ servingsLabel(recipe, recipe.servings) }}.
-                            <button type="button" class="servings-reset" (click)="resetServings()">Volver al original</button>
-                        </p>
-                        }
-                        <ul class="ingredient-list">
-                            @for (line of ingredientLines(); track $index) {
-                            <li class="ingredient">
-                                @if (line.amount) {<strong class="ingredient-amount">{{ line.amount }}</strong>&nbsp;}{{ line.name }}<span class="ingredient-detail">{{ line.detail }}</span>
-                            </li>
-                            }
-                        </ul>
-                    </section>
-
-                    @if (recipeContent(); as content) {
-                    <markdown-renderer [content]="content" (headingsChange)="onHeadingsChange($event)" />
-                    } @else {
-                    <p class="content-error">No se han podido cargar los pasos de esta receta. Prueba a recargar la página.</p>
-                    }
-                </div>
-
-                <aside class="detail-panel">
-                    <div class="panel-card panel-card--desktop-meta">
-                        <div class="panel-section">
-                            <div class="panel-label">Categoría</div>
-                            <category-badge [category]="recipe.category" />
-                        </div>
-                        <ng-container *ngTemplateOutlet="timeBlock; context: { $implicit: recipe }" />
-                        <div class="panel-section">
-                            <div class="panel-label">Rinde</div>
-                            <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }} {{ servingsLabel(recipe, recipe.servings) }}</span>
-                        </div>
-                        @if (recipe.tags.length > 0) {
-                        <div class="panel-section">
-                            <div class="panel-label">Tags</div>
-                            <div class="panel-tags">
-                                @for (tag of recipe.tags; track tag) {
-                                <tag-badge [tag]="tag" />
-                                }
-                            </div>
-                        </div>
-                        }
-                    </div>
-
-                    @if (tocItems().length > 0) {
-                    <div class="panel-card">
-                        <div class="panel-section">
-                            <div class="panel-label">En esta receta</div>
-                            <nav class="toc-links">
-                                @for (heading of tocItems(); track heading.id) {
-                                <button class="toc-link" [class.toc-link--sub]="heading.level === 3"
-                                    (click)="scrollToHeading(heading.id)">
-                                    {{ heading.text }}
-                                </button>
-                                }
-                            </nav>
-                        </div>
-                    </div>
-                    }
-
-                    @if (relatedRecipes().length > 0) {
-                    <div class="panel-card">
-                        <div class="panel-section">
-                            <div class="panel-label">Relacionadas</div>
-                            <div class="related-links">
-                                @for (related of relatedRecipes(); track related.id) {
-                                <button class="related-link" (click)="goToRecipe(related.id)">
-                                    {{ related.title }} →
-                                </button>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                    }
-
-                    @if (recipe.sources.length > 0) {
-                    <div class="panel-card">
-                        <div class="panel-section">
-                            <div class="panel-label">Fuentes</div>
-                            <div class="sources">
-                                @for (source of recipe.sources; track source) {
-                                <a [href]="source" target="_blank" class="source-link">
-                                    {{ source }}
-                                </a>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                    }
-                </aside>
-            </div>
-
+                }
+            </dl>
         </div>
     </div>
 
-    } @else {
-    <div class="not-found">
-        <p>Receta no encontrada</p>
-        <button (click)="goBack()">← Volver</button>
-    </div>
+    <!-- Solo en móvil: salta entre secciones y se queda fija al hacer scroll -->
+    @if (stepsId(); as stepsId) {
+    <nav class="section-nav" aria-label="Secciones de la receta">
+        <a href="#ingredientes" [attr.aria-current]="activeSection() === 'ingredientes' ? 'true' : null"
+            (click)="goToSection($event, 'ingredientes')">Ingredientes</a>
+        <a [href]="'#' + stepsId" [attr.aria-current]="activeSection() === 'pasos' ? 'true' : null"
+            (click)="goToSection($event, stepsId)">Pasos</a>
+    </nav>
     }
 
-</div>
+    <div class="body">
+        <!-- ── Ingredientes ──────────────────────────────── -->
+        <section id="ingredientes" class="ingredients" aria-labelledby="ingredientes-title">
+            <div class="ingredients-head">
+                <h2 id="ingredientes-title" class="section-title">Ingredientes</h2>
+                <p class="servings">Para <b class="tabular" aria-live="polite">{{ servingsText() }}</b></p>
+            </div>
+            <div class="scale" role="radiogroup" aria-label="Cantidades">
+                @for (s of scales; track s.factor) {
+                <button type="button" role="radio" [attr.aria-checked]="factor() === s.factor"
+                    (click)="setFactor(s.factor)">{{ s.label }}</button>
+                }
+            </div>
+            <ul class="ingredient-list">
+                @for (line of ingredientLines(); track $index) {
+                <li class="ingredient">
+                    <span class="amount">
+                        @if (line.amount; as a) {
+                        <b class="tabular">{{ a.number }}</b>@if (a.unit) {&nbsp;<span class="unit">{{ a.unit }}</span>}
+                        }
+                    </span>
+                    <span class="name">{{ line.name }}@for (extra of line.extras; track $index) {<span class="extra"> · {{ extra }}</span>}</span>
+                </li>
+                }
+            </ul>
+        </section>
+
+        <!-- ── Pasos y consejos (markdown) ────────────────── -->
+        <div class="steps">
+            @if (recipeContent(); as content) {
+            <markdown-renderer [content]="content" (headingsChange)="onHeadingsChange($event)" />
+            } @else {
+            <div class="content-error" role="alert">
+                <p>No se han podido cargar los pasos de esta receta.</p>
+                <button type="button" class="btn btn-outline" (click)="reload()">Volver a intentarlo</button>
+            </div>
+            }
+
+            @if (recipe.tags.length > 0 || recipe.sources.length > 0) {
+            <div class="extras">
+                @if (recipe.tags.length > 0) {
+                <ul class="tags" aria-label="Etiquetas">
+                    @for (tag of recipe.tags; track tag) {
+                    <li><a routerLink="/recipes" [queryParams]="{ tag }">#{{ tag }}</a></li>
+                    }
+                </ul>
+                }
+                @if (recipe.sources.length > 0) {
+                <p class="sources">
+                    Fuente:
+                    @for (source of recipe.sources; track source; let last = $last) {
+                    <a [href]="source" target="_blank" rel="noopener noreferrer">{{ sourceLabel(source) }}</a>@if (!last) {, }
+                    }
+                </p>
+                }
+            </div>
+            }
+        </div>
+    </div>
+
+    <!-- ── Relacionadas ──────────────────────────────────── -->
+    @if (relatedRecipes().length > 0) {
+    <section class="related" aria-labelledby="related-title">
+        <h2 id="related-title" class="section-title">También te puede gustar</h2>
+        <ul class="related-cards">
+            @for (r of relatedRecipes(); track r.id) {
+            <li><recipe-card [recipe]="r" /></li>
+            }
+        </ul>
+    </section>
+    }
+</article>
+
+} @else {
+<section class="missing page">
+    <empty-pan [size]="180" />
+    <h1 class="missing-title">Esta receta no está en el recetario</h1>
+    <p class="missing-text">Puede que el enlace esté mal escrito o que la receta se haya quitado.</p>
+    <a class="btn btn-dark" routerLink="/recipes">Ver todas las recetas</a>
+</section>
+}

@@ -1,7 +1,6 @@
 ---
 title: Tortitas de avena
 summary: Tortitas rápidas y saludables, sin harina ni azúcar añadido.
-image: assets/images/recipes/tortitas-avena.svg
 servings: 2
 prepTimeMinutes: 10
 cookTimeMinutes: 8

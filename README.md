@@ -26,7 +26,7 @@ Cada receta es un archivo `content/recipes/<carpeta>/<id>.md`:
 ---
 title: Tortitas de avena
 summary: Tortitas rápidas y saludables, sin harina ni azúcar añadido.   # tarjeta + búsqueda (máx. ~120 caracteres)
-image: assets/images/recipes/tortitas-avena.svg                         # ruta dentro de src/
+image: assets/images/recipes/tortitas-avena.jpeg                        # opcional; sin foto sale "Foto pendiente"
 servings: 2
 servingsUnit: { one: tortita, other: tortitas }   # opcional; por defecto "ración/raciones"
 prepTimeMinutes: 10
@@ -67,6 +67,10 @@ updatedAt: 2026-08-02
 
 Al escalar, `g`/`ml` se redondean a enteros (con un decimal por debajo de 10) y el resto de unidades a cuartos (`½`, `1¼`).
 
+### Fotos
+
+JPEG en `src/assets/images/recipes/`, de **1400 px como máximo** en el lado largo (unos 100-250 KB). Las fotos del móvil salen de varios MB: redúcelas antes de añadirlas o la portada tardará en cargar con datos móviles.
+
 ### Validación
 
 `npm run recipes` (y por tanto `start`, `test` y `build`) comprueba campos obligatorios, fechas `AAAA-MM-DD`, tiempos enteros, unidades válidas, campos mal escritos, que exista la imagen e ids repetidos; si algo falla, no genera nada. Avisa (sin bloquear) de `related` que no existen, resúmenes largos o una sección "Ingredientes" olvidada en el cuerpo.
@@ -77,7 +81,7 @@ Lo generado va a `src/assets/data/` (`index.json` + un `.md` por receta) y no se
 
 Este proyecto nace copiando la base de [my-knowledge-wiki](../my-knowledge-wiki), reutilizando el scaffold Angular + Tailwind, el renderer de markdown, el sistema de tags y el patrón lista/detalle. Notas de decisiones y mejoras pendientes:
 
-- **Fotos reales.** Las imágenes de `assets/images/recipes/` son placeholders generados, no fotos reales de los platos — sustituir según se vayan cocinando/fotografiando las recetas.
+- **Fotos reales.** Faltan las de batido, brownie, carbonara y tortitas de avena: sin `image` la app pinta un hueco de "Foto pendiente". Añadirlas según se vayan cocinando.
 - **Fuente de datos → base de datos.** Ahora las recetas son markdown con frontmatter generados en build. Migrar a una base de datos real con su propio backend es el siguiente paso si el recetario crece mucho; el modelo de ingredientes estructurados ya está pensado para ello.
 
 ### Hecho

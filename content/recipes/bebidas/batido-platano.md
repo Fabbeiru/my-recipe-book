@@ -1,7 +1,6 @@
 ---
 title: Batido de plátano y avena
 summary: Batido rápido para el desayuno o después de entrenar.
-image: assets/images/recipes/batido-platano.svg
 servings: 1
 servingsUnit: { one: vaso, other: vasos }
 prepTimeMinutes: 5

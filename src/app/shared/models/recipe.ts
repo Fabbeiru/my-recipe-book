@@ -1,5 +1,27 @@
 export type RecipeCategory = 'desayuno' | 'entrante' | 'principal' | 'postre' | 'bebida' | 'salsa';
 
+export interface CategoryInfo {
+    key: RecipeCategory;
+    /** Una receta: "Plato principal". */
+    label: string;
+    /** Pestaña o título de la lista: "Principales". */
+    plural: string;
+}
+
+/** En el orden en que salen en las pestañas. */
+export const CATEGORIES: CategoryInfo[] = [
+    { key: 'desayuno', label: 'Desayuno', plural: 'Desayunos' },
+    { key: 'principal', label: 'Plato principal', plural: 'Principales' },
+    { key: 'postre', label: 'Postre', plural: 'Postres' },
+    { key: 'bebida', label: 'Bebida', plural: 'Bebidas' },
+    { key: 'entrante', label: 'Entrante', plural: 'Entrantes' },
+    { key: 'salsa', label: 'Salsa', plural: 'Salsas' },
+];
+
+export function categoryInfo(key: RecipeCategory): CategoryInfo {
+    return CATEGORIES.find(c => c.key === key)!;
+}
+
 /**
  * Un ingrediente tal y como sale del frontmatter (ya validado por
  * scripts/build-recipes.mjs). Las cantidades se guardan para las raciones
@@ -33,7 +55,8 @@ export interface Recipe {
     /** Una o dos frases: tarjetas, búsqueda y entradilla del detalle. */
     summary: string;
     category: RecipeCategory;
-    image: string;
+    /** Sin foto todavía: se pinta un hueco de "Foto pendiente". */
+    image?: string;
     ingredients: Ingredient[];
     tags: string[];
     related: string[];
@@ -57,6 +80,20 @@ export function totalTimeMinutes(r: RecipeTimes): number {
     return r.prepTimeMinutes + r.cookTimeMinutes + (r.restTimeMinutes ?? 0);
 }
 
+/** 44 → "44 min", 60 → "1 h", 80 → "1 h 20 min". */
+export function formatMinutes(minutes: number): string {
+    const { number, unit } = minutesParts(minutes);
+    return `${number} ${unit}`;
+}
+
+/** Cifra y unidad por separado, para pintar la cifra en grande: 80 → { "1 h 20", "min" }. */
+export function minutesParts(minutes: number): { number: string; unit: string } {
+    if (minutes < 60) return { number: String(minutes), unit: 'min' };
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m === 0 ? { number: String(h), unit: 'h' } : { number: `${h} h ${m}`, unit: 'min' };
+}
+
 export interface TimePart {
     label: string;
     minutes: number;
@@ -76,7 +113,8 @@ const DEFAULT_SERVINGS_UNIT: ServingsUnit = { one: 'ración', other: 'raciones' 
 
 export function servingsLabel(r: Pick<Recipe, 'servingsUnit'>, count: number): string {
     const unit = r.servingsUnit ?? DEFAULT_SERVINGS_UNIT;
-    return count === 1 ? unit.one : unit.other;
+    // Hasta una unidad, singular: "½ ración", "1 vaso"
+    return count <= 1 ? unit.one : unit.other;
 }
 
 // ── Unidades y cantidades ───────────────────────────────────────────────
@@ -126,55 +164,73 @@ function formatMetric(value: number, decimals: number): string {
     return rounded.toLocaleString('es-ES', { maximumFractionDigits: 3 });
 }
 
-/** Cantidad + unidad: "386 g", "1½ tazas", "2" (sin unidad). */
-export function formatAmount(qty: number, unit?: string): string {
+/** Cantidad y unidad por separado, para pintar la cifra con más peso. */
+export interface Amount {
+    /** "386", "1½", "0,5". */
+    number: string;
+    /** "g", "tazas", "pizca"; vacío si se cuenta por piezas. */
+    unit: string;
+}
+
+export function splitAmount(qty: number, unit?: string): Amount {
     const def = unit ? UNITS[unit] : undefined;
-    if (def?.metric) return `${formatMetric(qty, def.decimals ?? 0)} ${def.one}`;
+    if (def?.metric) return { number: formatMetric(qty, def.decimals ?? 0), unit: def.one };
 
     const number = formatQuarters(qty);
-    if (!unit) return number;
+    if (!unit) return { number, unit: '' };
     // Más de una unidad entera va en plural: "½ taza", "1 taza", "1½ tazas"
     const label = def ? (qty > 1 ? def.other : def.one) : unit;
-    return `${number} ${label}`;
+    return { number, unit: label };
+}
+
+/** Cantidad + unidad: "386 g", "1½ tazas", "2" (sin unidad). */
+export function formatAmount(qty: number, unit?: string): string {
+    const { number, unit: label } = splitAmount(qty, unit);
+    return label ? `${number} ${label}` : number;
 }
 
 export interface IngredientLine {
-    /** "386 g", "2", "1 pizca"; null si el ingrediente no lleva cantidad. */
-    amount: string | null;
-    /** "de leche entera", "huevos", "Sirope de arce". */
+    /** null si el ingrediente no lleva cantidad ("al gusto", "para servir"). */
+    amount: Amount | null;
+    /** "leche entera", "huevos grandes", "Sirope de arce". */
     name: string;
-    /** Lo que va detrás del nombre: " (1½ tazas), y un poco más para servir". */
-    detail: string;
+    /** Equivalencia y nota, en el orden en que se leen: ["1½ tazas", "derretida"]. */
+    extras: string[];
 }
 
-/** Un ingrediente listo para pintar, escalado por factor (raciones elegidas / base). */
+function scaledName(ing: Ingredient, qty: number): string {
+    return ing.plural && Math.round(qty * 4) > 4 ? ing.plural : ing.item;
+}
+
+/**
+ * Un ingrediente listo para pintar en columna (cantidad | nombre), escalado
+ * por factor (raciones elegidas / base). En columna no lleva "de": la cifra
+ * ya está separada del nombre.
+ */
 export function formatIngredient(ing: Ingredient, factor = 1): IngredientLine {
-    let amount: string | null = null;
-    let name = ing.item;
+    const extras: string[] = [];
+    if (ing.alt) extras.push(formatAmount(ing.alt.qty * factor, ing.alt.unit));
+    if (ing.note) extras.push(ing.note);
 
-    if (ing.qty != null) {
-        const qty = ing.qty * factor;
-        amount = formatAmount(qty, ing.unit);
-        if (ing.unit) {
-            name = `de ${ing.item}`;
-        } else if (ing.plural && Math.round(qty * 4) > 4) {
-            name = ing.plural;
-        }
-    } else {
-        name = name.charAt(0).toUpperCase() + name.slice(1);
+    if (ing.qty == null) {
+        return { amount: null, name: ing.item.charAt(0).toUpperCase() + ing.item.slice(1), extras };
     }
+    const qty = ing.qty * factor;
+    return { amount: splitAmount(qty, ing.unit), name: scaledName(ing, qty), extras };
+}
 
-    const alt = ing.alt ? ` (${formatAmount(ing.alt.qty * factor, ing.alt.unit)})` : '';
-    const note = ing.note ? `, ${ing.note}` : '';
-
-    return { amount, name, detail: alt + note };
+/** El ingrediente como frase: "60 g de copos de avena", "2 huevos", "sal". */
+export function ingredientPhrase(ing: Ingredient): string {
+    if (ing.qty == null) return ing.item;
+    const amount = formatAmount(ing.qty, ing.unit);
+    return ing.unit ? `${amount} de ${ing.item}` : `${amount} ${scaledName(ing, ing.qty)}`;
 }
 
 // ── Búsqueda ────────────────────────────────────────────────────────────
 
 /** Minúsculas y sin tildes: "Plátano" y "platano" son lo mismo. */
 export function normalizeText(text: string): string {
-    return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
 /** Título, resumen, tags e ingredientes. query ya normalizada con normalizeText. */
@@ -182,4 +238,45 @@ export function recipeMatches(r: Recipe, query: string): boolean {
     if (!query) return true;
     return [r.title, r.summary, ...r.tags, ...r.ingredients.map(i => i.item)]
         .some(text => normalizeText(text).includes(query));
+}
+
+/** Primer ingrediente que coincide con la búsqueda, para explicar por qué sale la receta. */
+export function matchingIngredient(r: Recipe, query: string): Ingredient | undefined {
+    if (!query) return undefined;
+    return r.ingredients.find(i => normalizeText(i.item).includes(query));
+}
+
+export interface TextPart {
+    text: string;
+    match: boolean;
+}
+
+/**
+ * Parte el texto en trozos para resaltar donde aparece la búsqueda, sin
+ * distinguir tildes ni mayúsculas: "platano" resalta "Plátano" tal cual se
+ * escribió. query ya normalizada con normalizeText.
+ */
+export function highlightParts(text: string, query: string): TextPart[] {
+    if (!query) return [{ text, match: false }];
+    // Texto normalizado carácter a carácter, recordando de qué posición viene cada uno
+    let normalized = '';
+    const origin: number[] = [];
+    [...text].forEach((ch, i) => {
+        const n = ch.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        for (const c of n) { normalized += c; origin.push(i); }
+    });
+    const chars = [...text];
+    const parts: TextPart[] = [];
+    let from = 0;
+    let at = normalized.indexOf(query);
+    while (at !== -1) {
+        const start = origin[at];
+        const end = origin[at + query.length - 1] + 1;
+        if (start > from) parts.push({ text: chars.slice(from, start).join(''), match: false });
+        parts.push({ text: chars.slice(start, end).join(''), match: true });
+        from = end;
+        at = normalized.indexOf(query, at + query.length);
+    }
+    if (from < chars.length) parts.push({ text: chars.slice(from).join(''), match: false });
+    return parts;
 }

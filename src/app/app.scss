@@ -1,160 +1,156 @@
-.app-shell {
+:host {
 	display: flex;
 	flex-direction: column;
+	min-height: 100vh;
 	min-height: 100dvh;
+}
+
+.skip-link {
+	position: absolute;
+	left: 8px;
+	top: -100px;
+	z-index: 100;
+	padding: 10px 16px;
+	border-radius: var(--radius-full);
+	background: var(--inverse-bg);
+	color: var(--inverse-text);
+	font-weight: 600;
+	text-decoration: none;
+
+	&:focus {
+		top: 8px;
+	}
 }
 
 .topbar {
 	position: sticky;
 	top: 0;
+	z-index: 20;
 	background: var(--bg-primary);
-	border-bottom: 1px solid var(--border);
-	flex-shrink: 0;
-	z-index: 100;
+	border-bottom: 1px solid var(--border-subtle);
+	padding-top: env(safe-area-inset-top);
 }
 
 .topbar-inner {
-	max-width: 1280px;
-	margin: 0 auto;
-	padding: 0 32px;
-	height: 48px;
+	height: 60px;
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 8px;
+	// Los botones redondos ya traen aire: menos margen a la derecha
+	padding-right: calc(var(--page-pad) - 8px);
 }
 
 .logo {
 	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 14px;
-	font-weight: 500;
-	color: var(--text-primary);
-	white-space: nowrap;
-	cursor: pointer;
-	flex-shrink: 0;
+	flex: none;
+	border-radius: 10px;
 
-	.logo-icon {
-		border-radius: 5px;
+	img {
+		width: 36px;
+		height: 36px;
 	}
 }
 
-.right-controls {
+.search {
 	flex: 1;
-	display: flex;
-	align-items: center;
-	justify-content: flex-end;
-	gap: 10px;
 	min-width: 0;
-
-	search-bar {
-		min-width: 0;
-	}
 }
 
-.theme-toggle {
-	width: 32px;
-	height: 32px;
-	border-radius: 8px;
-	border: 1px solid var(--border);
+.actions {
+	display: flex;
+	margin-left: auto;
+}
+
+.icon-btn {
+	width: 44px;
+	height: 44px;
+	flex: none;
+	border: 0;
+	border-radius: var(--radius-full);
 	background: transparent;
-	cursor: pointer;
+	color: var(--text-primary);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: var(--text-tertiary);
-	flex-shrink: 0;
-	transition: all 0.15s;
 
-	&:hover {
-		background: var(--bg-tertiary);
-		color: var(--text-primary);
+	@media (hover: hover) {
+		&:hover {
+			background: var(--bg-secondary);
+		}
 	}
 }
 
-.app-body {
-	flex: 1;
+.back-link {
 	display: flex;
-	justify-content: center;
+	align-items: center;
+	gap: 4px;
+	height: 44px;
+	padding-right: 8px;
+	margin-left: -6px;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--text-primary);
+	text-decoration: none;
 }
 
-.app-body-inner {
-	width: 100%;
-	max-width: 1280px;
-	padding: 0 32px;
-	display: flex;
-	// Aísla esta zona en su propio grupo de la View Transitions API
-	// (ver styles.scss) para que la animación no afecte al navbar ni al footer.
+.app-main {
+	flex: 1;
 	view-transition-name: main-view;
-}
 
-// La vista enrutada (recipe-list, recipe-detail, tags-page...) debe ocupar
-// siempre todo el ancho disponible, aunque su contenido sea estrecho
-// (skeletons, estado vacío) — sin esto se encoge a su contenido.
-// ::ng-deep porque el host del componente enrutado no lleva el atributo
-// de scope del padre, así que un selector "normal" nunca lo alcanza.
-::ng-deep .app-body-inner > router-outlet + * {
-	flex: 1;
-	min-width: 0;
+	&:focus {
+		outline: none;
+	}
 }
 
 .app-footer {
-	flex-shrink: 0;
+	border-top: 1px solid var(--border-subtle);
+	padding-bottom: env(safe-area-inset-bottom);
+}
+
+.footer-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 24px;
+	padding-block: 20px;
+	font-size: .875rem;
+	color: var(--text-secondary);
+
+	a {
+		font-weight: 600;
+		padding-block: 12px; // área táctil
+	}
+}
+
+.footer-credit {
 	display: flex;
 	align-items: center;
-	justify-content: center;
 	gap: 8px;
-	padding: 10px;
-	border-top: 1px solid var(--border);
-	background: var(--bg-primary);
-	font-size: 11px;
-	color: var(--text-muted);
-
-	.footer-logo {
-		width: 16px;
-		height: 16px;
-		border-radius: 3px;
-	}
 }
 
-@media (max-width: 1024px) {
-	.app-body-inner {
-		padding: 0;
-	}
+.footer-logo {
+	width: 20px;
+	height: 20px;
+}
 
-	// Debe coincidir con el padding que aplican las vistas (centered-layout)
-	// una vez que pierden el padding del contenedor de arriba, si no el
-	// navbar queda desalineado con el contenido de debajo.
+@media (min-width: 640px) {
 	.topbar-inner {
-		padding: 0 16px;
+		height: 72px;
+		gap: 24px;
+	}
+
+	.logo img {
+		width: 40px;
+		height: 40px;
+	}
+
+	.search {
+		max-width: 420px;
+		margin-left: auto;
+	}
+
+	.actions {
+		margin-left: 0;
 	}
 }
-
-@media (max-width: 768px) {
-	.topbar-inner {
-		gap: 10px;
-	}
-
-	// El título ocupa espacio horizontal que en mobile hace falta para la
-	// search-bar. Se oculta el texto y se deja solo el icono como logo —
-	// el gap de .topbar-inner (10px) sigue separando el logo del resto,
-	// así que la separación con el input no cambia.
-	.logo span {
-		display: none;
-	}
-}
-
-@media (min-width: 1440px) {
-	.topbar-inner,
-	.app-body-inner {
-		max-width: 1440px;
-	}
-}
-
-@media (min-width: 1800px) {
-	.topbar-inner,
-	.app-body-inner {
-		max-width: 1600px;
-	}
-}
-

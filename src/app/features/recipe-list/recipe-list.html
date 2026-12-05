@@ -1,150 +1,180 @@
-<div class="recipe-list-shell">
-  <sidebar class="desktop-sidebar" />
+<ng-template #highlighted let-parts>@for (part of parts; track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</ng-template>
 
-  <div class="recipe-list-main">
-
-    <!-- Filtros — solo móvil -->
-    <div class="mobile-filter-bar">
-      <button class="filters-trigger" (click)="openFiltersSheet()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 6h16M7 12h10M10 18h4" />
-        </svg>
-        Filtros
-        @if (activeFilterCount() > 0) {
-        <span class="filter-count">{{ activeFilterCount() }}</span>
+@if (mode() !== 'search') {
+<nav class="tabs" aria-label="Categorías">
+    <div class="page tabs-inner">
+        <a class="tab" routerLink="/recipes" [attr.aria-current]="isTabActive(null) ? 'page' : null">Todas</a>
+        @for (c of categories; track c.key) {
+        <a class="tab" routerLink="/recipes" [queryParams]="{ categoria: c.key }"
+            [attr.aria-current]="isTabActive(c.key) ? 'page' : null">{{ c.plural }}</a>
         }
-      </button>
     </div>
+</nav>
+}
 
-    @if (filtersSheetOpen()) {
-    <div class="sheet-backdrop" (click)="closeFiltersSheet()"></div>
-    <div class="filters-sheet">
-      <div class="sheet-header">
-        <span>Filtros</span>
-        <button class="sheet-close" (click)="closeFiltersSheet()" aria-label="Cerrar filtros">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+@if (loading()) {
+<list-skeleton />
 
-      <div class="sheet-body">
-        <div class="sheet-section">
-          <div class="section-label">Categoría</div>
-          <div class="sheet-type-list">
-            <button class="sheet-type-row" [class.active]="selectedCategory() === null" (click)="onSelectCategory(null)">
-              <span class="type-dot" style="background:#9ca3af"></span>
-              <span>Todas</span>
-            </button>
-            @for (category of recipeCategories; track category.key) {
-            <button class="sheet-type-row" [class.active]="selectedCategory() === category.key"
-              (click)="onSelectCategory(category.key)">
-              <span class="type-dot" [style.background]="category.color"></span>
-              <span>{{ category.label }}</span>
-              <span class="sheet-type-count">{{ countByCategory()[category.key] }}</span>
-            </button>
-            }
-          </div>
-        </div>
+} @else if (loadError()) {
+<section class="page state">
+    <empty-pan [size]="160" />
+    <h1 class="state-title">No se han podido cargar las recetas</h1>
+    <p class="state-text">Comprueba la conexión y vuelve a intentarlo.</p>
+    <div class="state-actions">
+        <button type="button" class="btn btn-dark" (click)="retry()">Reintentar</button>
+    </div>
+</section>
 
-        @if (allTags().length > 0) {
-        <div class="sheet-section">
-          <div class="section-label">Tags</div>
-          <div class="sheet-tag-cloud">
-            @for (tag of allTags(); track tag) {
-            <button class="filter-pill tag-pill" [class.active]="selectedTags().includes(tag)"
-              (click)="onToggleTag(tag)">
-              {{ tag }}
-            </button>
-            }
-          </div>
-        </div>
+} @else if (mode() === 'search') {
+<!-- ── Resultados de búsqueda ───────────────────────────── -->
+<section class="page search" aria-labelledby="search-title">
+    <h1 id="search-title" class="search-title" aria-live="polite">
+        @if (recipes().length > 0) {
+        {{ countLabel() }} con «{{ query().trim() }}»
+        } @else {
+        Sin resultados para «{{ query().trim() }}»
         }
+    </h1>
 
-        @if (allTotalTimeRanges().length > 0) {
-        <div class="sheet-section">
-          <div class="section-label">Tiempo total</div>
-          <div class="sheet-tag-cloud">
-            @for (range of allTotalTimeRanges(); track range.value) {
-            <button class="filter-pill tag-pill" [class.active]="selectedTotalTime() === range.value"
-              (click)="onToggleTotalTime(range.value)">
-              {{ range.label }}
-            </button>
-            }
-          </div>
-        </div>
+    @if (totalMatches() > 0 || hasFilters()) {
+    <div class="chips" role="group" aria-label="Filtrar resultados">
+        <button type="button" class="chip" [attr.aria-pressed]="!selectedCategory()"
+            (click)="setSearchCategory(null)">Todas · {{ totalMatches() }}</button>
+        @for (c of searchCategories(); track c.key) {
+        <button type="button" class="chip" [attr.aria-pressed]="selectedCategory() === c.key"
+            (click)="setSearchCategory(c.key)">{{ c.plural }} · {{ c.count }}</button>
         }
-      </div>
-
-      <div class="sheet-footer">
-        <button class="sheet-btn sheet-btn--ghost" (click)="onClearFilters()">Limpiar</button>
-        <button class="sheet-btn sheet-btn--primary" (click)="closeFiltersSheet()">Cerrar</button>
-      </div>
+        <span class="chips-sep" aria-hidden="true"></span>
+        @for (t of timeLimits; track t.max) {
+        <button type="button" class="chip" [attr.aria-pressed]="maxTime() === t.max"
+            (click)="toggleTime(t.max)">{{ t.label }}</button>
+        }
     </div>
     }
 
-    <div class="centered-layout">
-
-      <div class="list-header">
-        <h1 class="list-title">
-          {{ breadcrumbCategory() ?? 'Todas las recetas' }}
-        </h1>
-        <span class="list-meta">
-          {{ recipes().length }} {{ recipes().length === 1 ? 'receta' : 'recetas' }}
-        </span>
-      </div>
-
-      <div class="recipes-grid-wrapper">
-
-        @if (loading()) {
-        <skeleton-card />
-        } @else if (recipes().length === 0) {
-        <div class="empty-state">
-          <span class="empty-icon">🔍</span>
-          <p>No se encontraron recetas</p>
-          <span>Prueba con otros filtros</span>
-        </div>
-        } @else {
-        <div class="recipes-grid">
-          @for (recipe of recipes(); track recipe.id) {
-          <div class="recipe-card" (click)="onRecipeClick(recipe)">
-            <img class="recipe-card-image" [src]="recipe.image" [alt]="recipe.title" loading="lazy">
-            <div class="recipe-card-top">
-              <category-badge [category]="recipe.category" />
-              <span class="recipe-title">{{ recipe.title }}</span>
-            </div>
-            <p class="recipe-preview">{{ recipe.summary }}</p>
-            <div class="recipe-meta-row">
-              <span class="recipe-meta-item">
-                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3.5 2" />
-                </svg>
-                {{ totalTime(recipe) }} min
-              </span>
-              <span class="recipe-meta-item">
-                <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                {{ recipe.servings }}
-              </span>
-            </div>
-            <div class="recipe-tags">
-              @for (tag of recipe.tags; track tag) {
-              <tag-badge [tag]="tag" />
-              }
-            </div>
-          </div>
-          }
-        </div>
+    @if (searchResults().length > 0) {
+    <ol class="results">
+        @for (r of searchResults(); track r.recipe.id) {
+        <li>
+            <a class="result" [routerLink]="['/recipes', r.recipe.id]">
+                <recipe-photo class="result-photo" [src]="r.recipe.image" />
+                <span class="result-body">
+                    <span class="eyebrow">{{ categoryLabel(r.recipe.category) }}</span>
+                    <span class="result-title"><ng-container
+                            *ngTemplateOutlet="highlighted; context: { $implicit: r.title }" /></span>
+                    <span class="result-match">{{ r.match.lead }}<ng-container
+                            *ngTemplateOutlet="highlighted; context: { $implicit: r.match.parts }" /></span>
+                    <span class="result-meta tabular">{{ r.meta }}</span>
+                </span>
+            </a>
+        </li>
         }
-
-      </div>
-
+    </ol>
+    } @else {
+    <div class="state state--boxed">
+        <empty-pan [size]="180" />
+        <div class="state-copy">
+            <h2 class="state-title">Esta sartén se ha quedado vacía</h2>
+            <p class="state-text">
+                Ninguna receta lleva «{{ query().trim() }}». Prueba con otro ingrediente o con el nombre del plato.
+                @if (activeFilterNames().length > 0) {
+                Ojo: sigue activo el filtro «{{ activeFilterNames().join(', ') }}».
+                }
+            </p>
+            <div class="state-actions">
+                @if (hasFilters()) {
+                <button type="button" class="btn btn-dark" (click)="clearFilters()">Quitar filtros</button>
+                }
+                <a class="btn btn-outline" routerLink="/recipes">Ver todas las recetas</a>
+            </div>
+        </div>
     </div>
-  </div>
+    }
+</section>
 
+} @else if (mode() === 'filtered') {
+<!-- ── Lista filtrada (categoría, colección, tag o tiempo) ─ -->
+<section class="page filtered" aria-labelledby="filtered-title">
+    <div class="filtered-head">
+        <h1 id="filtered-title" class="filtered-title">{{ heading() }}</h1>
+        <p class="filtered-count tabular">{{ countLabel() }}</p>
+    </div>
+
+    <div class="chips" role="group" aria-label="Filtros">
+        @for (tag of selectedTags(); track tag) {
+        <button type="button" class="chip chip--removable" [attr.aria-label]="'Quitar el filtro #' + tag"
+            (click)="removeTag(tag)">#{{ tag }}
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+        }
+        @for (t of timeLimits; track t.max) {
+        <button type="button" class="chip" [attr.aria-pressed]="maxTime() === t.max"
+            (click)="toggleTime(t.max)">{{ t.label }}</button>
+        }
+    </div>
+
+    @if (recipes().length > 0) {
+    <ul class="grid">
+        @for (recipe of recipes(); track recipe.id) {
+        <li><recipe-card [recipe]="recipe" [showCategory]="!selectedCategory()" /></li>
+        }
+    </ul>
+    } @else {
+    <div class="state state--boxed">
+        <empty-pan [size]="160" />
+        <div class="state-copy">
+            @if (selectedCategory() && activeFilterNames().length === 1) {
+            <h2 class="state-title">Todavía no hay {{ heading().toLowerCase() }}</h2>
+            <p class="state-text">Cuando añadas la primera receta de esta categoría aparecerá aquí.</p>
+            } @else {
+            <h2 class="state-title">Ninguna receta con estos filtros</h2>
+            <p class="state-text">Quita alguno para ver más recetas.</p>
+            }
+            <div class="state-actions">
+                <a class="btn btn-outline" routerLink="/recipes">Ver todas las recetas</a>
+            </div>
+        </div>
+    </div>
+    }
+</section>
+
+} @else {
+<!-- ── Portada ───────────────────────────────────────────── -->
+@if (featured(); as f) {
+<div class="page home">
+    <article class="featured">
+        <recipe-photo class="featured-photo" [src]="f.image" [alt]="f.title" [eager]="true" />
+        <div class="featured-body">
+            <span class="eyebrow">Lo último · {{ categoryLabel(f.category) }}</span>
+            <h1 class="featured-title">{{ f.title }}</h1>
+            <p class="featured-summary">{{ f.summary }}</p>
+            <p class="featured-meta tabular">{{ timeLabel(f) }} · {{ servingsText(f) }}</p>
+            <a class="btn btn-primary featured-cta" [routerLink]="['/recipes', f.id]">Ver la receta</a>
+        </div>
+    </article>
+
+    @for (c of collections(); track c.collection.id) {
+    <section class="row" [attr.aria-labelledby]="'row-' + c.collection.id">
+        <div class="row-head">
+            <h2 class="row-title" [id]="'row-' + c.collection.id">{{ c.collection.title }}</h2>
+            <a class="row-more" routerLink="/recipes" [queryParams]="{ coleccion: c.collection.id }">
+                Ver las {{ c.recipes.length }}<span class="sr-only"> de «{{ c.collection.title }}»</span>
+            </a>
+        </div>
+        <ul class="row-cards">
+            @for (recipe of c.recipes.slice(0, rowSize); track recipe.id) {
+            <li><recipe-card [recipe]="recipe" /></li>
+            }
+        </ul>
+    </section>
+    }
 </div>
+} @else {
+<section class="page state">
+    <empty-pan [size]="160" />
+    <h1 class="state-title">Todavía no hay recetas</h1>
+    <p class="state-text">Añade la primera en <code>content/recipes/</code> y aparecerá aquí.</p>
+</section>
+}
+}

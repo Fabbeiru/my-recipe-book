@@ -1,36 +1,23 @@
-import { Component, inject, computed } from '@angular/core';
-import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Component, effect, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { RecipesService } from '../../core/services/recipes';
 
 @Component({
   selector: 'tags-page',
   standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink],
   templateUrl: './tags.html',
   styleUrl: './tags.scss'
 })
 export class TagsComponent {
-  private router = inject(Router);
   private recipesService = inject(RecipesService);
+  private titleService = inject(Title);
 
   readonly tags = this.recipesService.allTagsWithCounts;
+  readonly loading = this.recipesService.loading;
 
-  readonly maxCount = computed(() =>
-    this.tags().reduce((max, t) => Math.max(max, t.count), 1)
-  );
-
-  fontSizeFor(count: number): string {
-    const ratio = count / this.maxCount();
-    return `${13 + ratio * 11}px`;
-  }
-
-  onSelectTag(tag: string): void {
-    this.recipesService.selectTagOnly(tag);
-    this.router.navigate(['/recipes']);
-  }
-
-  goBack(): void {
-    this.router.navigate(['/recipes']);
+  constructor() {
+    effect(() => this.titleService.setTitle('Etiquetas - my recipe book'));
   }
 }

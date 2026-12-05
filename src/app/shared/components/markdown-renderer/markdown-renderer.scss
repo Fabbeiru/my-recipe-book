@@ -93,6 +93,7 @@ markdown-renderer {
 	}
 
 	ul {
+		list-style: disc; // el reset de Tailwind las deja sin viñeta
 		padding-left: 20px;
 		display: flex;
 		flex-direction: column;

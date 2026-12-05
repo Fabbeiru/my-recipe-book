@@ -1,65 +1,55 @@
-import { Component, inject, computed, signal, effect, linkedSignal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of, startWith, switchMap } from 'rxjs';
 import { RecipesService } from '../../core/services/recipes';
-import { CategoryBadgeComponent } from '../../shared/components/category-badge/category-badge';
-import { TagBadgeComponent } from '../../shared/components/tag-badge/tag-badge';
 import { MarkdownRendererComponent, MarkdownHeading } from '../../shared/components/markdown-renderer/markdown-renderer';
+import { DetailSkeletonComponent } from '../../shared/components/detail-skeleton/detail-skeleton';
+import { RecipePhotoComponent } from '../../shared/components/recipe-photo/recipe-photo';
+import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card';
+import { EmptyPanComponent } from '../../shared/components/empty-pan/empty-pan';
 import {
-  IngredientLine, Recipe, RecipeCategory, TimePart,
-  formatIngredient, recipeTimeParts, servingsLabel, totalTimeMinutes,
+  IngredientLine, Recipe, categoryInfo, formatAmount, formatIngredient, minutesParts,
+  recipeTimeParts, servingsLabel, totalTimeMinutes,
 } from '../../shared/models/recipe';
-import { SkeletonDetailComponent } from '../../shared/components/skeleton-detail/skeleton-detail';
 
-const MAX_SERVINGS = 99;
+/** Cantidades: mitad, la receta tal cual o el doble. */
+const SCALES = [
+  { label: 'Mitad', factor: 0.5 },
+  { label: 'Receta', factor: 1 },
+  { label: 'Doble', factor: 2 },
+];
 
-const CATEGORY_LABELS: Record<RecipeCategory, string> = {
-  desayuno: 'Desayuno',
-  entrante: 'Entrante',
-  principal: 'Plato principal',
-  postre: 'Postre',
-  bebida: 'Bebida',
-  salsa: 'Salsa',
-};
+interface Stat {
+  label: string;
+  number: string;
+  unit: string;
+  total: boolean;
+}
 
 @Component({
   selector: 'recipe-detail',
   standalone: true,
-  imports: [CommonModule, CategoryBadgeComponent, TagBadgeComponent, MarkdownRendererComponent, SkeletonDetailComponent],
+  imports: [
+    RouterLink, MarkdownRendererComponent, DetailSkeletonComponent, RecipePhotoComponent,
+    RecipeCardComponent, EmptyPanComponent,
+  ],
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.scss'
 })
 export class RecipeDetailComponent {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private recipesService = inject(RecipesService);
   private titleService = inject(Title);
 
-  // Convertimos los params del router a signal para que sea reactivo
+  readonly scales = SCALES;
+
   private readonly params = toSignal(this.route.paramMap);
 
   readonly recipe = computed(() => {
     const id = this.params()?.get('id');
     return id ? this.recipesService.getRecipeById(id) : undefined;
-  });
-
-  // Título de la pestaña: "Nombre de la receta - MyRecipeBook".
-  // Al depender de recipe() se reevalúa también cuando cambiamos de receta
-  // sin salir del componente (p. ej. desde "Relacionadas").
-  private readonly titleEffect = effect(() => {
-    const recipe = this.recipe();
-    if (recipe) this.titleService.setTitle(`${recipe.title} - MyRecipeBook`);
-  });
-
-  readonly relatedRecipes = computed(() => {
-    const recipe = this.recipe();
-    if (!recipe) return [];
-    return recipe.related
-      .map(id => this.recipesService.getRecipeById(id))
-      .filter((r): r is Recipe => r !== undefined);
   });
 
   // Pasos y consejos de la receta abierta, que se piden aparte al cambiar de receta.
@@ -78,74 +68,93 @@ export class RecipeDetailComponent {
 
   // Cargando = aún no ha llegado el índice, o la receta existe pero no su
   // contenido. No se mira "recipe() === undefined" a secas: con un id que no
-  // existe nunca dejaría de serlo y el skeleton se quedaría para siempre.
+  // existe nunca dejaría de serlo y el esqueleto se quedaría para siempre.
   readonly isLoading = computed(() =>
     this.recipesService.loading() || (!!this.recipe() && this.recipeContent() === undefined)
   );
 
-  // Raciones elegidas: vuelven a las de la receta cada vez que se cambia de receta
-  readonly servings = linkedSignal(() => this.recipe()?.servings ?? 1);
-  readonly maxServings = MAX_SERVINGS;
+  constructor() {
+    effect(() => {
+      const recipe = this.recipe();
+      if (recipe) this.titleService.setTitle(`${recipe.title} - my recipe book`);
+      else if (!this.recipesService.loading()) this.titleService.setTitle('Receta no encontrada - my recipe book');
+    });
+  }
 
-  readonly ingredientLines = computed<IngredientLine[]>(() => {
+  readonly category = computed(() => {
     const recipe = this.recipe();
-    if (!recipe) return [];
-    const factor = this.servings() / recipe.servings;
-    return recipe.ingredients.map(ing => formatIngredient(ing, factor));
+    return recipe ? categoryInfo(recipe.category) : null;
   });
 
-  readonly isScaled = computed(() => this.servings() !== this.recipe()?.servings);
+  /** Preparación, cocción y reposo que tenga, y el total si hay más de un tramo. */
+  readonly stats = computed<Stat[]>(() => {
+    const recipe = this.recipe();
+    if (!recipe) return [];
+    const parts = recipeTimeParts(recipe);
+    const stats = parts.map(p => ({ label: p.label, ...minutesParts(p.minutes), total: false }));
+    if (parts.length > 1) stats.push({ label: 'Total', ...minutesParts(totalTimeMinutes(recipe)), total: true });
+    return stats;
+  });
 
-  changeServings(delta: number): void {
-    this.servings.update(n => Math.min(MAX_SERVINGS, Math.max(1, n + delta)));
+  // Factor de las cantidades: vuelve a "Receta" cada vez que se cambia de receta
+  readonly factor = linkedSignal(() => {
+    this.recipe();
+    return 1;
+  });
+
+  readonly servingsText = computed(() => {
+    const recipe = this.recipe();
+    if (!recipe) return '';
+    const count = recipe.servings * this.factor();
+    return `${formatAmount(count)} ${servingsLabel(recipe, count)}`;
+  });
+
+  readonly ingredientLines = computed<IngredientLine[]>(() =>
+    this.recipe()?.ingredients.map(ing => formatIngredient(ing, this.factor())) ?? []
+  );
+
+  readonly relatedRecipes = computed(() =>
+    (this.recipe()?.related ?? [])
+      .map(id => this.recipesService.getRecipeById(id))
+      .filter((r): r is Recipe => r !== undefined)
+  );
+
+  setFactor(factor: number): void {
+    this.factor.set(factor);
   }
 
-  resetServings(): void {
-    this.servings.set(this.recipe()?.servings ?? 1);
+  sourceLabel(url: string): string {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
   }
 
-  servingsLabel(recipe: Recipe, count: number): string {
-    return servingsLabel(recipe, count);
-  }
-
-  readonly headings = signal<MarkdownHeading[]>([]);
-
-  // El índice lleva primero los ingredientes, que no salen del markdown
-  readonly tocItems = computed<MarkdownHeading[]>(() => [
-    { id: 'ingredientes', text: 'Ingredientes', level: 2 },
-    ...this.headings(),
-  ]);
+  // ── Barra "Ingredientes | Pasos" (móvil) ─────────────────
+  private readonly headings = signal<MarkdownHeading[]>([]);
+  readonly stepsId = computed(() => this.headings().find(h => /^pasos/.test(h.id))?.id ?? null);
+  readonly activeSection = signal<'ingredientes' | 'pasos'>('ingredientes');
 
   onHeadingsChange(headings: MarkdownHeading[]): void {
     this.headings.set(headings);
   }
 
-  scrollToHeading(id: string): void {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  @HostListener('window:scroll')
+  onScroll(): void {
+    const steps = this.stepsId() && document.getElementById(this.stepsId()!);
+    if (!steps) return;
+    // Pasa a "Pasos" cuando su título llega a la altura de la barra fija
+    this.activeSection.set(steps.getBoundingClientRect().top < 160 ? 'pasos' : 'ingredientes');
   }
 
-  goBack(): void {
-    this.router.navigate(['/recipes']);
+  goToSection(event: Event, id: string): void {
+    event.preventDefault();
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
 
-  goToRecipe(id: string): void {
-    this.router.navigate(['/recipes', id]);
-  }
-
-  goToCategory(category: RecipeCategory): void {
-    this.recipesService.setCategory(category);
-    this.router.navigate(['/recipes']);
-  }
-
-  categoryLabel(category: RecipeCategory): string {
-    return CATEGORY_LABELS[category];
-  }
-
-  timeParts(recipe: Recipe): TimePart[] {
-    return recipeTimeParts(recipe);
-  }
-
-  totalTime(recipe: Recipe): number {
-    return totalTimeMinutes(recipe);
+  reload(): void {
+    location.reload();
   }
 }

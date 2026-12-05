@@ -1,7 +1,6 @@
 ---
 title: Brownie de chocolate
 summary: Denso y húmedo por dentro, con costra crujiente por fuera.
-image: assets/images/recipes/brownie-chocolate.svg
 servings: 8
 servingsUnit: { one: porción, other: porciones }
 prepTimeMinutes: 15

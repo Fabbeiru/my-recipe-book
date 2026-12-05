@@ -41,8 +41,8 @@ const UNITS = [
   'diente', 'rebanada', 'lata', 'sobre',
 ];
 
-const REQUIRED = ['title', 'summary', 'image', 'servings', 'prepTimeMinutes', 'cookTimeMinutes', 'createdAt', 'updatedAt'];
-const KNOWN = new Set([...REQUIRED, 'restTimeMinutes', 'servingsUnit', 'ingredients', 'tags', 'related', 'sources']);
+const REQUIRED = ['title', 'summary', 'servings', 'prepTimeMinutes', 'cookTimeMinutes', 'createdAt', 'updatedAt'];
+const KNOWN = new Set([...REQUIRED, 'image', 'restTimeMinutes', 'servingsUnit', 'ingredients', 'tags', 'related', 'sources']);
 const LISTS = ['tags', 'related', 'sources'];
 const INGREDIENT_KEYS = new Set(['qty', 'unit', 'item', 'plural', 'note', 'alt']);
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
@@ -183,7 +183,7 @@ function readRecipes() {
           title: meta.title,
           summary: meta.summary,
           category,
-          image: meta.image,
+          ...(meta.image ? { image: meta.image } : {}),
           ingredients,
           tags: meta.tags ?? [],
           related: meta.related ?? [],
