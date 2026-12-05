@@ -64,5 +64,8 @@ Este proyecto nace copiando la base de [my-knowledge-wiki](../my-knowledge-wiki)
 
 - **Fotos reales.** Las imágenes de `assets/images/recipes/` son placeholders generados, no fotos reales de los platos — sustituir según se vayan cocinando/fotografiando las recetas.
 - **Fuente de datos → base de datos.** Ahora mismo las recetas viven en un único `recipes.json` estático. Migrar a una base de datos real con su propio backend es un posible siguiente paso si el recetario crece mucho.
-- **Sanitización del HTML de markdown.** `markdown-renderer.ts` inyecta el HTML generado por `marked` directamente vía `innerHTML` sin sanitizar. No es grave mientras todo el contenido lo escribe el propio autor del proyecto.
-- **Servicio `Search` sin usar.** `core/services/search.ts` es una clase vacía (scaffold de `ng generate service`) que no se usa en ningún sitio — el filtrado real vive en `RecipesService` como signals computados.
+
+### Hecho
+
+- **HTML de markdown sanitizado.** `MarkdownService.render()` pasa la salida de `marked` por el `DomSanitizer` de Angular (el mismo que usa `[innerHTML]`) antes de inyectarla: quita `<script>`, `<iframe>`, manejadores `on*` y neutraliza URLs `javascript:`. Sin dependencias extra.
+- **Stubs vacíos eliminados** (`Search`, `RecipeLink`).
