@@ -1,47 +1,20 @@
-<div class="search-wrapper">
-    <div class="search-input-row">
-        <input type="text" placeholder="Buscar recetas..." aria-label="Buscar recetas" [value]="query()"
-            (input)="onInput($event)" (keydown)="onKeydown($event)"
-            (focus)="showDropdown.set(query().length >= 3)" />
-        <!-- Siempre en el DOM (nunca @if): si el botón aparece/desaparece
-        según haya texto, el ancho "natural" de la fila cambia con él y
-        toda la search-bar se ensancha al escribir la primera letra. Se
-        mantiene el hueco reservado siempre y solo se oculta visualmente. -->
-        <button class="clear-btn" [class.is-hidden]="query().length === 0" [disabled]="query().length === 0"
-            [attr.aria-hidden]="query().length === 0 ? 'true' : null" (click)="clearSearch()" title="Limpiar"
-            aria-label="Limpiar búsqueda">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+<form role="search" class="search" (submit)="submit($event)">
+    <label class="field" [class.has-text]="query().length > 0">
+        <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span class="sr-only">Buscar recetas o ingredientes</span>
+        <input #field type="search" enterkeyhint="search" autocomplete="off" placeholder="Buscar recetas o ingredientes"
+            [value]="query()" (input)="onInput($any($event.target).value)" (keydown.escape)="clear()">
+        @if (query().length > 0) {
+        <button type="button" class="clear" aria-label="Borrar búsqueda" (click)="clear()">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.5" stroke-linecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
             </svg>
         </button>
-        <button class="search-btn" (click)="search(); focusInput()" title="Buscar" aria-label="Buscar">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-            </svg>
-        </button>
-    </div>
-
-    @if (showDropdown()) {
-    <div class="dropdown">
-        @if (suggestions().length > 0) {
-        @for (recipe of suggestions(); track recipe.id) {
-        <div class="dropdown-item" (click)="goToRecipe(recipe)">
-            <span class="dropdown-title">{{ recipe.title }}</span>
-            <span class="dropdown-type">{{ recipe.category }}</span>
-        </div>
         }
-        } @else {
-        <!-- Sin coincidencias rápidas no significa "no hay nada que buscar":
-        siempre dejamos la puerta abierta a la búsqueda completa (más
-        relevante todavía si algún día esto pasa a consultar una API en
-        vez del JSON local, donde "sin resultados aquí" no debería cerrar
-        la puerta a intentarlo en el backend). -->
-        <div class="dropdown-empty">Sin coincidencias rápidas para "{{ query() }}"</div>
-        }
-        <div class="dropdown-footer" (click)="search()">
-            Ver todos los resultados de "{{ query() }}" →
-        </div>
-    </div>
-    }
-</div>
+    </label>
+</form>

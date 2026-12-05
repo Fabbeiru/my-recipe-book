@@ -1,121 +1,58 @@
-import { Component, inject, signal, computed, HostListener, ElementRef, OnInit } from '@angular/core';
-import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { filter, take } from 'rxjs';
+import { AfterViewInit, Component, ElementRef, inject, input, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { RecipesService } from '../../../core/services/recipes';
-import { Recipe, normalizeText, recipeMatches } from '../../models/recipe';
 
+/**
+ * Campo de búsqueda global. Los resultados no salen en un desplegable sino
+ * en la propia lista (/recipes?query=…), que se va filtrando mientras se
+ * escribe. La búsqueda vive en la URL para que "atrás" y recargar funcionen;
+ * la lista es quien la aplica al servicio (ver RecipeListComponent).
+ */
 @Component({
   selector: 'search-bar',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './search-bar.html',
   styleUrl: './search-bar.scss'
 })
-export class SearchBarComponent implements OnInit {
+export class SearchBarComponent implements AfterViewInit {
   private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private recipesService = inject(RecipesService);
-  private el = inject(ElementRef);
 
-  readonly query = signal('');
-  readonly showDropdown = signal(false);
+  /** En móvil el campo se abre al pulsar la lupa: entra ya con el foco. */
+  readonly autofocus = input(false);
 
-  readonly suggestions = computed(() => {
-    const q = normalizeText(this.query());
-    if (q.length < 3) return [];
+  readonly query = this.recipesService.searchQuery;
+  private readonly inputRef = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
-    // Buscamos en TODAS las recetas, no en las filtradas
-    return this.recipesService.allRecipes()
-      .filter(r => recipeMatches(r, q))
-      .slice(0, 6);
-  });
+  ngAfterViewInit(): void {
+    if (this.autofocus()) this.inputRef().nativeElement.focus();
+  }
 
-  ngOnInit(): void {
-    // search-bar vive fuera del router-outlet (está en app.html, no en una
-    // vista enrutada), así que se crea junto con el shell ANTES de que el
-    // Router resuelva la navegación inicial. En ese momento su
-    // ActivatedRoute.snapshot todavía no tiene la URL real, así que
-    // leerlo directamente en ngOnInit siempre da vacío. Esperar al primer
-    // NavigationEnd (mismo patrón que ya usa RecipesService) garantiza
-    // que el snapshot ya está resuelto.
-    this.router.events
-      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), take(1))
-      .subscribe(() => {
-        const query = this.route.snapshot.queryParamMap.get('query');
-        if (query) {
-          this.query.set(query);
-          this.recipesService.setSearchQuery(query);
-        }
+  onInput(value: string): void {
+    this.recipesService.setSearchQuery(value);
+    const onList = this.router.url.split(/[?#]/)[0] === '/recipes';
+
+    if (onList) {
+      // Cada tecla reemplaza la entrada del historial: "atrás" no deshace letra a letra
+      this.router.navigate(['/recipes'], {
+        queryParams: { query: value || null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
       });
-  }
-
-  onInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.query.set(value);
-    this.updateUrl(value);
-    this.showDropdown.set(value.length >= 3);
-
-    // Si borramos todo limpiamos también el servicio
-    if (value.length === 0) {
-      this.recipesService.setSearchQuery('');
+    } else if (value) {
+      // Desde una receta o desde las etiquetas, la primera letra lleva a la lista
+      this.router.navigate(['/recipes'], { queryParams: { query: value } });
     }
   }
 
-  onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') this.search();
-    if (event.key === 'Escape') this.closeDropdown();
+  clear(): void {
+    this.onInput('');
+    this.inputRef().nativeElement.focus();
   }
 
-  search(): void {
-    const query = this.query().trim();
-    this.recipesService.setSearchQuery(query);
-    this.closeDropdown();
-    this.router.navigate(['/recipes'], {
-      queryParams: query ? { query } : {},
-      queryParamsHandling: 'merge'
-    });
-  }
-
-  focusInput(): void {
-    this.el.nativeElement.querySelector('input')?.focus();
-  }
-
-  goToRecipe(recipe: Recipe): void {
-    this.closeDropdown();
-    this.query.set('');
-    this.updateUrl('');
-    this.router.navigate(['/recipes', recipe.id]);
-  }
-
-  clearSearch(): void {
-    this.query.set('');
-    this.updateUrl('');
-    this.recipesService.setSearchQuery('');
-    this.closeDropdown();
-  }
-
-  closeDropdown(): void {
-    this.showDropdown.set(false);
-  }
-
-  private updateUrl(value: string): void {
-    const isRecipesRoute = this.router.url.startsWith('/recipes') &&
-      !this.router.url.includes('/recipes/');
-    if (!isRecipesRoute) return;
-
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: value.length > 0 ? { query: value } : {},
-      queryParamsHandling: 'replace', // replace en lugar de merge para limpiar bien
-      replaceUrl: true
-    });
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.el.nativeElement.contains(event.target)) {
-      this.closeDropdown();
-    }
+  /** Enter: en móvil esconde el teclado para ver los resultados. */
+  submit(event: Event): void {
+    event.preventDefault();
+    this.inputRef().nativeElement.blur();
   }
 }
