@@ -1,71 +1,87 @@
 # MyRecipeBook
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.8.
+Recetario personal: Angular 21 + Tailwind, sin backend. Las recetas son archivos markdown en `content/recipes/` que un script convierte en los datos que lee la app.
 
-## Development server
-
-To start a local development server, run:
+## Arrancar
 
 ```bash
-ng serve
+npm start        # genera las recetas, lanza ng serve y regenera al guardar una receta
+npm test         # genera las recetas y pasa los tests (Vitest)
+npm run build    # genera las recetas y hace el build de producción
+npm run recipes  # solo genera (y valida) las recetas
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+> En Windows, lanza los comandos desde `C:\...` con la unidad en mayúscula: con `c:\` Vitest falla con "failed to find the runner".
 
-## Code scaffolding
+## Cómo escribir una receta
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Cada receta es un archivo `content/recipes/<carpeta>/<id>.md`:
 
-```bash
-ng generate component component-name
+- **El id** sale del nombre del archivo (`tortitas-avena.md` → `/recipes/tortitas-avena`).
+- **La categoría** sale de la carpeta: `desayunos`, `entrantes`, `principales`, `postres`, `bebidas`, `salsas`.
+- **Los metadatos y los ingredientes** van en el frontmatter (la cabecera entre `---`).
+- **El cuerpo** son los pasos y los consejos, en markdown normal. Los ingredientes **no** van en el cuerpo: la app los pinta desde el frontmatter para poder ajustar las raciones.
+
+```markdown
+---
+title: Tortitas de avena
+summary: Tortitas rápidas y saludables, sin harina ni azúcar añadido.   # tarjeta + búsqueda (máx. ~120 caracteres)
+image: assets/images/recipes/tortitas-avena.svg                         # ruta dentro de src/
+servings: 2
+servingsUnit: { one: tortita, other: tortitas }   # opcional; por defecto "ración/raciones"
+prepTimeMinutes: 10
+cookTimeMinutes: 8
+restTimeMinutes: 5                                 # opcional
+ingredients:
+  - { qty: 2, item: huevo, plural: huevos }
+  - { qty: 60, unit: g, item: copos de avena }
+  - { qty: 1/2, unit: cucharadita, item: levadura }
+  - { qty: 386, unit: g, item: leche, alt: { qty: 1.5, unit: taza } }
+  - { item: canela, note: al gusto }
+tags: [desayuno, saludable]
+related: [batido-platano]                          # ids de otras recetas
+sources: []                                        # URLs
+createdAt: 2026-08-02
+updatedAt: 2026-08-02
+---
+
+## Pasos
+
+1. ...
+
+## Consejos
+
+- ...
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Ingredientes
 
-```bash
-ng generate --help
-```
+| Campo | Qué es |
+|---|---|
+| `item` | El ingrediente, en singular. Obligatorio. |
+| `qty` | Cantidad para las raciones de `servings`: número (`2`, `0.5`) o fracción (`1/2`, `1 1/2`). Sin `qty` no se escala ("al gusto", "para servir"). |
+| `unit` | `g`, `kg`, `ml`, `l`, `cucharada`, `cucharadita`, `taza`, `vaso`, `pizca`, `chorrito`, `puñado`, `diente`, `rebanada`, `lata`, `sobre`. Sin unidad = se cuenta por piezas. La unidad se pone en singular; la app la pluraliza. |
+| `plural` | Solo sin unidad: cómo se dice en plural (`huevos`). Se usa al pasar de una pieza. |
+| `alt` | Medida equivalente que también se escala: `{ qty: 1.5, unit: taza }`. |
+| `note` | Texto fijo al final, que no se escala: `derretida`, `para servir`. |
 
-## Building
+Al escalar, `g`/`ml` se redondean a enteros (con un decimal por debajo de 10) y el resto de unidades a cuartos (`½`, `1¼`).
 
-To build the project run:
+### Validación
 
-```bash
-ng build
-```
+`npm run recipes` (y por tanto `start`, `test` y `build`) comprueba campos obligatorios, fechas `AAAA-MM-DD`, tiempos enteros, unidades válidas, campos mal escritos, que exista la imagen e ids repetidos; si algo falla, no genera nada. Avisa (sin bloquear) de `related` que no existen, resúmenes largos o una sección "Ingredientes" olvidada en el cuerpo.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Lo generado va a `src/assets/data/` (`index.json` + un `.md` por receta) y no se versiona. La app carga `index.json` al entrar (metadatos e ingredientes: listado, filtros y búsqueda) y el `.md` de cada receta solo al abrirla.
 
 ## Roadmap / Mejoras futuras
 
 Este proyecto nace copiando la base de [my-knowledge-wiki](../my-knowledge-wiki), reutilizando el scaffold Angular + Tailwind, el renderer de markdown, el sistema de tags y el patrón lista/detalle. Notas de decisiones y mejoras pendientes:
 
 - **Fotos reales.** Las imágenes de `assets/images/recipes/` son placeholders generados, no fotos reales de los platos — sustituir según se vayan cocinando/fotografiando las recetas.
-- **Fuente de datos → base de datos.** Ahora mismo las recetas viven en un único `recipes.json` estático. Migrar a una base de datos real con su propio backend es un posible siguiente paso si el recetario crece mucho.
+- **Fuente de datos → base de datos.** Ahora las recetas son markdown con frontmatter generados en build. Migrar a una base de datos real con su propio backend es el siguiente paso si el recetario crece mucho; el modelo de ingredientes estructurados ya está pensado para ello.
 
 ### Hecho
 
+- **Recetas en markdown con frontmatter** e ingredientes estructurados: raciones ajustables, búsqueda por ingrediente (sin importar tildes), validación al generar y contenido bajo demanda.
 - **HTML de markdown sanitizado.** `MarkdownService.render()` pasa la salida de `marked` por el `DomSanitizer` de Angular (el mismo que usa `[innerHTML]`) antes de inyectarla: quita `<script>`, `<iframe>`, manejadores `on*` y neutraliza URLs `javascript:`. Sin dependencias extra.
 - **Stubs vacíos eliminados** (`Search`, `RecipeLink`).

@@ -93,6 +93,13 @@
 	margin-bottom: 16px;
 }
 
+.detail-summary {
+	font-size: 14px;
+	line-height: 1.6;
+	color: var(--text-secondary);
+	margin: -8px 0 16px;
+}
+
 .divider {
 	border: none;
 	border-top: 1px solid var(--border);
@@ -360,4 +367,92 @@
 	.breadcrumb {
 		font-size: 13px;
 	}
+}
+// ── Ingredientes y raciones ────────────────────────────────
+// Estilo provisional, alineado con el resto del detalle: el rediseño
+// visual (punto 4) lo rehace junto con todo lo demás.
+.ingredients {
+	margin-bottom: 24px;
+	scroll-margin-top: 80px;
+}
+
+.ingredients-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 8px;
+}
+
+.ingredients-title {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text-primary);
+}
+
+.servings {
+	display: inline-flex;
+	align-items: center;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.servings-btn {
+	width: 36px;
+	height: 36px;
+	font-size: 16px;
+	color: var(--text-primary);
+	background: var(--bg-tertiary);
+	cursor: pointer;
+
+	&:disabled {
+		color: var(--text-muted);
+		cursor: not-allowed;
+	}
+}
+
+.servings-value {
+	min-width: 104px;
+	padding: 0 10px;
+	text-align: center;
+	font-size: 13px;
+	color: var(--text-primary);
+	font-variant-numeric: tabular-nums;
+}
+
+.servings-note {
+	font-size: 12px;
+	color: var(--text-tertiary);
+	margin-bottom: 8px;
+}
+
+.servings-reset {
+	color: var(--accent-text);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.ingredient-list {
+	list-style: disc;
+	padding-left: 20px;
+	font-size: 13px;
+	line-height: 1.7;
+	color: var(--text-secondary);
+}
+
+.ingredient-amount {
+	color: var(--text-primary);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.ingredient-detail {
+	color: var(--text-tertiary);
+}
+
+.content-error {
+	font-size: 13px;
+	color: var(--text-tertiary);
 }

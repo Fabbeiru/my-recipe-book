@@ -1,8 +1,8 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs';
-import { Recipe, RecipeCategory, totalTimeMinutes } from '../../shared/models/recipe';
+import { Observable, filter, shareReplay } from 'rxjs';
+import { Recipe, RecipeCategory, normalizeText, recipeMatches, totalTimeMinutes } from '../../shared/models/recipe';
 
 const TOTAL_TIME_RANGES = [
   { value: '0-15', label: 'Hasta 15 min', max: 15 },
@@ -52,13 +52,9 @@ export class RecipesService {
       recipes = recipes.filter(r => totalTimeRangeFor(r) === totalTime);
     }
 
-    const query = this._searchQuery().toLowerCase().trim();
+    const query = normalizeText(this._searchQuery());
     if (query) {
-      recipes = recipes.filter(r =>
-        r.title.toLowerCase().includes(query) ||
-        r.content.toLowerCase().includes(query) ||
-        r.tags.some(t => t.toLowerCase().includes(query))
-      );
+      recipes = recipes.filter(r => recipeMatches(r, query));
     }
 
     return recipes;
@@ -81,13 +77,9 @@ export class RecipesService {
       recipes = recipes.filter(r => r.category === category);
     }
 
-    const query = this._searchQuery().toLowerCase().trim();
+    const query = normalizeText(this._searchQuery());
     if (query) {
-      recipes = recipes.filter(r =>
-        r.title.toLowerCase().includes(query) ||
-        r.content.toLowerCase().includes(query) ||
-        r.tags.some(t => t.toLowerCase().includes(query))
-      );
+      recipes = recipes.filter(r => recipeMatches(r, query));
     }
 
     const tags = recipes.flatMap(r => r.tags);
@@ -130,6 +122,21 @@ export class RecipesService {
 
   getRecipeById(id: string): Recipe | undefined {
     return this._recipes().find(r => r.id === id);
+  }
+
+  // Contenido ya pedido, por id: volver a una receta no lo descarga otra vez
+  private readonly contentCache = new Map<string, Observable<string>>();
+
+  /** Pasos y consejos de la receta (markdown, sin el frontmatter). */
+  getRecipeContent(id: string): Observable<string> {
+    let content$ = this.contentCache.get(id);
+    if (!content$) {
+      content$ = this.http.get(`assets/data/recipes/${id}.md`, { responseType: 'text' }).pipe(shareReplay(1));
+      this.contentCache.set(id, content$);
+      // Si falla no se queda en caché, para reintentar al volver a la receta
+      content$.subscribe({ error: () => this.contentCache.delete(id) });
+    }
+    return content$;
   }
 
   setCategory(category: RecipeCategory | null): void {
@@ -175,7 +182,7 @@ export class RecipesService {
 
   private loadRecipes(): void {
     this._loading.set(true);
-    this.http.get<{ recipes: Recipe[] }>('assets/data/recipes.json').subscribe({
+    this.http.get<{ recipes: Recipe[] }>('assets/data/index.json').subscribe({
       next: (data) => {
         this._recipes.set(data.recipes);
         this._loading.set(false);

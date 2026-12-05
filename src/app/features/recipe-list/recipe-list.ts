@@ -99,13 +99,4 @@ export class RecipeListComponent implements OnInit {
     this.recipesService.setTotalTime(null);
   }
 
-  getPreview(content: string): string {
-    return content
-      .replace(/#{1,6}\s/g, '')
-      .replace(/\*\*/g, '')
-      .replace(/`{1,3}[^`]*`{1,3}/g, '')
-      .replace(/\n/g, ' ')
-      .trim()
-      .slice(0, 100) + '...';
-  }
 }

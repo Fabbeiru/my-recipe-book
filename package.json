@@ -3,11 +3,12 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "recipes": "node scripts/build-recipes.mjs",
+    "start": "node scripts/build-recipes.mjs --watch ng serve",
+    "build": "npm run recipes && ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "deploy": "ng build --base-href /my-recipe-book/ && npx angular-cli-ghpages --dir=dist/my-recipe-book/browser"
+    "test": "npm run recipes && ng test",
+    "deploy": "npm run recipes && ng build --base-href /my-recipe-book/ && npx angular-cli-ghpages --dir=dist/my-recipe-book/browser"
   },
   "private": true,
   "packageManager": "npm@11.12.1",
@@ -34,6 +35,7 @@
     "marked": "^18.0.2",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "yaml": "^2.9.1"
   }
 }

@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Datos generados desde content/recipes por scripts/build-recipes.mjs
+/src/assets/data/index.json
+/src/assets/data/recipes/

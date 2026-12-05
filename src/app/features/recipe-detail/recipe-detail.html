@@ -75,8 +75,8 @@
                     </div>
                     <ng-container *ngTemplateOutlet="timeBlock; context: { $implicit: recipe }" />
                     <div class="panel-section">
-                        <div class="panel-label">Porciones</div>
-                        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }}</span>
+                        <div class="panel-label">Rinde</div>
+                        <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }} {{ servingsLabel(recipe, recipe.servings) }}</span>
                     </div>
                     @if (recipe.tags.length > 0) {
                     <div class="panel-section">
@@ -95,8 +95,42 @@
                 <div class="detail-content">
                     <img class="detail-image" [src]="recipe.image" [alt]="recipe.title">
                     <h1 class="detail-title">{{ recipe.title }}</h1>
+                    <p class="detail-summary">{{ recipe.summary }}</p>
                     <hr class="divider" />
-                    <markdown-renderer [content]="recipe.content" (headingsChange)="onHeadingsChange($event)" />
+
+                    <section class="ingredients" id="ingredientes" aria-labelledby="ingredientes-title">
+                        <div class="ingredients-head">
+                            <h2 id="ingredientes-title" class="ingredients-title">Ingredientes</h2>
+                            <div class="servings" role="group" aria-label="Raciones">
+                                <button type="button" class="servings-btn" (click)="changeServings(-1)"
+                                    [disabled]="servings() <= 1" aria-label="Quitar una">−</button>
+                                <span class="servings-value" aria-live="polite">
+                                    {{ servings() }} {{ servingsLabel(recipe, servings()) }}
+                                </span>
+                                <button type="button" class="servings-btn" (click)="changeServings(1)"
+                                    [disabled]="servings() >= maxServings" aria-label="Añadir una">+</button>
+                            </div>
+                        </div>
+                        @if (isScaled()) {
+                        <p class="servings-note">
+                            Cantidades ajustadas; la receta original es para {{ recipe.servings }} {{ servingsLabel(recipe, recipe.servings) }}.
+                            <button type="button" class="servings-reset" (click)="resetServings()">Volver al original</button>
+                        </p>
+                        }
+                        <ul class="ingredient-list">
+                            @for (line of ingredientLines(); track $index) {
+                            <li class="ingredient">
+                                @if (line.amount) {<strong class="ingredient-amount">{{ line.amount }}</strong>&nbsp;}{{ line.name }}<span class="ingredient-detail">{{ line.detail }}</span>
+                            </li>
+                            }
+                        </ul>
+                    </section>
+
+                    @if (recipeContent(); as content) {
+                    <markdown-renderer [content]="content" (headingsChange)="onHeadingsChange($event)" />
+                    } @else {
+                    <p class="content-error">No se han podido cargar los pasos de esta receta. Prueba a recargar la página.</p>
+                    }
                 </div>
 
                 <aside class="detail-panel">
@@ -107,8 +141,8 @@
                         </div>
                         <ng-container *ngTemplateOutlet="timeBlock; context: { $implicit: recipe }" />
                         <div class="panel-section">
-                            <div class="panel-label">Porciones</div>
-                            <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }}</span>
+                            <div class="panel-label">Rinde</div>
+                            <span class="panel-date panel-date--icon"><ng-container *ngTemplateOutlet="usersIcon" />{{ recipe.servings }} {{ servingsLabel(recipe, recipe.servings) }}</span>
                         </div>
                         @if (recipe.tags.length > 0) {
                         <div class="panel-section">
@@ -122,12 +156,12 @@
                         }
                     </div>
 
-                    @if (headings().length > 0) {
+                    @if (tocItems().length > 0) {
                     <div class="panel-card">
                         <div class="panel-section">
                             <div class="panel-label">En esta receta</div>
                             <nav class="toc-links">
-                                @for (heading of headings(); track heading.id) {
+                                @for (heading of tocItems(); track heading.id) {
                                 <button class="toc-link" [class.toc-link--sub]="heading.level === 3"
                                     (click)="scrollToHeading(heading.id)">
                                     {{ heading.text }}

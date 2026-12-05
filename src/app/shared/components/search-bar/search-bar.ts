@@ -3,7 +3,7 @@ import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { filter, take } from 'rxjs';
 import { RecipesService } from '../../../core/services/recipes';
-import { Recipe } from '../../models/recipe';
+import { Recipe, normalizeText, recipeMatches } from '../../models/recipe';
 
 @Component({
   selector: 'search-bar',
@@ -22,16 +22,12 @@ export class SearchBarComponent implements OnInit {
   readonly showDropdown = signal(false);
 
   readonly suggestions = computed(() => {
-    const q = this.query().toLowerCase().trim();
+    const q = normalizeText(this.query());
     if (q.length < 3) return [];
 
     // Buscamos en TODAS las recetas, no en las filtradas
     return this.recipesService.allRecipes()
-      .filter(r =>
-        r.title.toLowerCase().includes(q) ||
-        r.tags.some(t => t.toLowerCase().includes(q)) ||
-        r.content.toLowerCase().includes(q)
-      )
+      .filter(r => recipeMatches(r, q))
       .slice(0, 6);
   });
 
