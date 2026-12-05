@@ -1,18 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-import { TagBadge } from './tag-badge';
+import { TagBadgeComponent } from './tag-badge';
 
-describe('TagBadge', () => {
-  let component: TagBadge;
-  let fixture: ComponentFixture<TagBadge>;
+describe('TagBadgeComponent', () => {
+  let component: TagBadgeComponent;
+  let fixture: ComponentFixture<TagBadgeComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TagBadge],
+      imports: [TagBadgeComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TagBadge);
+    fixture = TestBed.createComponent(TagBadgeComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('tag', 'chocolate');
     await fixture.whenStable();
   });
 

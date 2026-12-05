@@ -1,13 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-import { Markdown } from './markdown';
+import { MarkdownService } from './markdown';
 
-describe('Markdown', () => {
-  let service: Markdown;
+describe('MarkdownService', () => {
+  let service: MarkdownService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Markdown);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(MarkdownService);
   });
 
   it('should be created', () => {

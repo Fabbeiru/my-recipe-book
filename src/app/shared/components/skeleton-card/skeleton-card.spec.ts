@@ -1,17 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-import { SkeletonCard } from './skeleton-card';
+import { SkeletonCardComponent } from './skeleton-card';
 
-describe('SkeletonCard', () => {
-  let component: SkeletonCard;
-  let fixture: ComponentFixture<SkeletonCard>;
+describe('SkeletonCardComponent', () => {
+  let component: SkeletonCardComponent;
+  let fixture: ComponentFixture<SkeletonCardComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SkeletonCard],
+      imports: [SkeletonCardComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SkeletonCard);
+    fixture = TestBed.createComponent(SkeletonCardComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
