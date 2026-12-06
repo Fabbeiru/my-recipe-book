@@ -49,6 +49,30 @@ input {
 	}
 }
 
+// Con ratón el campo puede ser más bajo (los 44px son para el dedo) y la
+// letra más pequeña (el zoom al enfocar solo pasa en iOS)
+@media (min-width: 640px) and (pointer: fine) {
+	.field {
+		height: 38px;
+		gap: 8px;
+		padding-left: 14px;
+	}
+
+	.icon {
+		width: 16px;
+		height: 16px;
+	}
+
+	input {
+		font-size: .9375rem;
+	}
+
+	.clear {
+		width: 28px;
+		height: 28px;
+	}
+}
+
 .clear {
 	flex: none;
 	width: 32px;

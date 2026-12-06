@@ -134,19 +134,20 @@
 	height: 20px;
 }
 
+// Desde 640px la cabecera mantiene la altura del móvil (60px): con el
+// buscador en línea ya no necesita más, y el contenido gana sitio
 @media (min-width: 640px) {
 	.topbar-inner {
-		height: 72px;
 		gap: 24px;
 	}
 
 	.logo img {
-		width: 40px;
-		height: 40px;
+		width: 34px;
+		height: 34px;
 	}
 
 	.search {
-		max-width: 420px;
+		max-width: 360px;
 		margin-left: auto;
 	}
 

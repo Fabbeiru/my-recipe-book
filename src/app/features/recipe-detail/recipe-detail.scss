@@ -1,7 +1,7 @@
 // Móvil primero. La barra "Ingredientes | Pasos" se queda pegada bajo la
-// cabecera (60px en móvil, 72px desde 640px) hasta que hay dos columnas.
+// cabecera (60px) hasta que hay dos columnas.
 $header-compact: 60px;
-$header-regular: 72px;
+$header-regular: 60px;
 $section-nav: 61px;
 
 :host {
