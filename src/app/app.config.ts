@@ -27,11 +27,11 @@ export const appConfig: ApplicationConfig = {
           }
         }
       }),
-      // Sube al principio de la página en cada navegación (p. ej. al entrar
-      // a una receta desde "Relacionadas" estando ya desplazado hacia abajo).
-      // Con el botón atrás del navegador restaura la posición previa en vez
-      // de subir, que es el comportamiento esperado ahí.
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })
+      // Sube al principio de la página en cada navegación; con el botón atrás
+      // restaura la posición previa. Con #fragmento (las pestañas de
+      // categoría) baja a esa fila de la portada; el margen de la cabecera
+      // fija lo pone App con ViewportScroller.setOffset.
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })
     ),
     provideHttpClient()
   ]

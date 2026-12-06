@@ -19,7 +19,6 @@ ingredients:
   - { qty: 85, unit: g, item: chocolate con leche, note: troceado }
   - { qty: 99, unit: g, item: chocolate negro (60-70%), note: troceado }
 tags: [dulce, chocolate, horno, galletas]
-related: [brownie-chocolate]
 createdAt: 2026-08-09
 updatedAt: 2026-08-09
 ---

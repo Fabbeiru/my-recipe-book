@@ -20,7 +20,7 @@ Cada receta es un archivo `content/recipes/<carpeta>/<id>.md`:
 - **El id** sale del nombre del archivo (`tortitas-avena.md` → `/recipes/tortitas-avena`).
 - **La categoría** sale de la carpeta: `desayunos`, `entrantes`, `principales`, `postres`, `bebidas`, `salsas`.
 - **Los metadatos y los ingredientes** van en el frontmatter (la cabecera entre `---`).
-- **El cuerpo** son los pasos y los consejos, en markdown normal. Los ingredientes **no** van en el cuerpo: la app los pinta desde el frontmatter para poder ajustar las raciones.
+- **El cuerpo** son los pasos y los consejos, en markdown normal. Los ingredientes **no** van en el cuerpo: la app los pinta desde el frontmatter (cantidad y unidad por separado) y los usa en la búsqueda.
 
 ```markdown
 ---
@@ -39,7 +39,6 @@ ingredients:
   - { qty: 386, unit: g, item: leche, alt: { qty: 1.5, unit: taza } }
   - { item: canela, note: al gusto }
 tags: [desayuno, saludable]
-related: [batido-platano]                          # ids de otras recetas
 sources: []                                        # URLs
 createdAt: 2026-08-02
 updatedAt: 2026-08-02
@@ -59,13 +58,13 @@ updatedAt: 2026-08-02
 | Campo | Qué es |
 |---|---|
 | `item` | El ingrediente, en singular. Obligatorio. |
-| `qty` | Cantidad para las raciones de `servings`: número (`2`, `0.5`) o fracción (`1/2`, `1 1/2`). Sin `qty` no se escala ("al gusto", "para servir"). |
+| `qty` | Cantidad para las raciones de `servings`: número (`2`, `0.5`) o fracción (`1/2`, `1 1/2`). Sin `qty` = "al gusto", "para servir". |
 | `unit` | `g`, `kg`, `ml`, `l`, `cucharada`, `cucharadita`, `taza`, `vaso`, `pizca`, `chorrito`, `puñado`, `diente`, `rebanada`, `lata`, `sobre`. Sin unidad = se cuenta por piezas. La unidad se pone en singular; la app la pluraliza. |
 | `plural` | Solo sin unidad: cómo se dice en plural (`huevos`). Se usa al pasar de una pieza. |
-| `alt` | Medida equivalente que también se escala: `{ qty: 1.5, unit: taza }`. |
-| `note` | Texto fijo al final, que no se escala: `derretida`, `para servir`. |
+| `alt` | Medida equivalente: `{ qty: 1.5, unit: taza }`. |
+| `note` | Texto al final: `derretida`, `para servir`. |
 
-Al escalar, `g`/`ml` se redondean a enteros (con un decimal por debajo de 10) y el resto de unidades a cuartos (`½`, `1¼`).
+Al mostrarlas, las fracciones se pintan como `½`, `¼`, `1¼`.
 
 ### Fotos
 
@@ -73,7 +72,7 @@ JPEG en `src/assets/images/recipes/`, de **1400 px como máximo** en el lado lar
 
 ### Validación
 
-`npm run recipes` (y por tanto `start`, `test` y `build`) comprueba campos obligatorios, fechas `AAAA-MM-DD`, tiempos enteros, unidades válidas, campos mal escritos, que exista la imagen e ids repetidos; si algo falla, no genera nada. Avisa (sin bloquear) de `related` que no existen, resúmenes largos o una sección "Ingredientes" olvidada en el cuerpo.
+`npm run recipes` (y por tanto `start`, `test` y `build`) comprueba campos obligatorios, fechas `AAAA-MM-DD`, tiempos enteros, unidades válidas, campos mal escritos, que exista la imagen e ids repetidos; si algo falla, no genera nada. Avisa (sin bloquear) de resúmenes largos o una sección "Ingredientes" olvidada en el cuerpo.
 
 Lo generado va a `src/assets/data/` (`index.json` + un `.md` por receta) y no se versiona. La app carga `index.json` al entrar (metadatos e ingredientes: listado, filtros y búsqueda) y el `.md` de cada receta solo al abrirla.
 
@@ -86,6 +85,6 @@ Este proyecto nace copiando la base de [my-knowledge-wiki](../my-knowledge-wiki)
 
 ### Hecho
 
-- **Recetas en markdown con frontmatter** e ingredientes estructurados: raciones ajustables, búsqueda por ingrediente (sin importar tildes), validación al generar y contenido bajo demanda.
+- **Recetas en markdown con frontmatter** e ingredientes estructurados: búsqueda por ingrediente (sin importar tildes), validación al generar y contenido bajo demanda.
 - **HTML de markdown sanitizado.** `MarkdownService.render()` pasa la salida de `marked` por el `DomSanitizer` de Angular (el mismo que usa `[innerHTML]`) antes de inyectarla: quita `<script>`, `<iframe>`, manejadores `on*` y neutraliza URLs `javascript:`. Sin dependencias extra.
 - **Stubs vacíos eliminados** (`Search`, `RecipeLink`).

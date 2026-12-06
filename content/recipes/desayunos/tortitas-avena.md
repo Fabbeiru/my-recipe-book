@@ -12,7 +12,6 @@ ingredients:
   - { qty: 1, unit: cucharadita, item: levadura }
   - { item: canela, note: al gusto }
 tags: [desayuno, saludable, rapido]
-related: [batido-platano, tortitas-americanas]
 createdAt: 2026-08-02
 updatedAt: 2026-08-02
 ---

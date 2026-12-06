@@ -18,7 +18,6 @@ ingredients:
   - { item: spray de cocina o mantequilla, note: para engrasar la sartén }
   - { item: sirope de arce, note: para servir }
 tags: [desayuno, dulce, tortitas]
-related: [tortitas-avena, batido-platano]
 createdAt: 2026-08-30
 updatedAt: 2026-08-30
 ---

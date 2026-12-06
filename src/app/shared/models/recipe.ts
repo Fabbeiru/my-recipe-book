@@ -24,11 +24,10 @@ export function categoryInfo(key: RecipeCategory): CategoryInfo {
 
 /**
  * Un ingrediente tal y como sale del frontmatter (ya validado por
- * scripts/build-recipes.mjs). Las cantidades se guardan para las raciones
- * base de la receta y se escalan al mostrarlas.
+ * scripts/build-recipes.mjs). Las cantidades son las de la receta tal cual.
  */
 export interface Ingredient {
-    /** Sin cantidad = "al gusto", "para servir"...: no se escala. */
+    /** Sin cantidad = "al gusto", "para servir"... */
     qty?: number;
     /** Clave de UNITS. Sin unidad = se cuenta por piezas (2 huevos). */
     unit?: string;
@@ -36,9 +35,9 @@ export interface Ingredient {
     item: string;
     /** Plural del item cuando se cuenta por piezas: "huevos grandes". */
     plural?: string;
-    /** Texto fijo al final, no se escala: "derretida", "para servir". */
+    /** Texto al final: "derretida", "para servir". */
     note?: string;
-    /** Medida equivalente, que también se escala: 386 g de leche (1½ tazas). */
+    /** Medida equivalente: 386 g de leche (1½ tazas). */
     alt?: { qty: number; unit: string };
 }
 
@@ -59,7 +58,6 @@ export interface Recipe {
     image?: string;
     ingredients: Ingredient[];
     tags: string[];
-    related: string[];
     /** Preparación activa: picar, mezclar, batir. */
     prepTimeMinutes: number;
     /** Fuego u horno. 0 si la receta no cocina nada. */
@@ -198,32 +196,30 @@ export interface IngredientLine {
     extras: string[];
 }
 
-function scaledName(ing: Ingredient, qty: number): string {
+function itemName(ing: Ingredient, qty: number): string {
     return ing.plural && Math.round(qty * 4) > 4 ? ing.plural : ing.item;
 }
 
 /**
- * Un ingrediente listo para pintar en columna (cantidad | nombre), escalado
- * por factor (raciones elegidas / base). En columna no lleva "de": la cifra
- * ya está separada del nombre.
+ * Un ingrediente listo para pintar en columna (cantidad | nombre). En columna
+ * no lleva "de": la cifra ya está separada del nombre.
  */
-export function formatIngredient(ing: Ingredient, factor = 1): IngredientLine {
+export function formatIngredient(ing: Ingredient): IngredientLine {
     const extras: string[] = [];
-    if (ing.alt) extras.push(formatAmount(ing.alt.qty * factor, ing.alt.unit));
+    if (ing.alt) extras.push(formatAmount(ing.alt.qty, ing.alt.unit));
     if (ing.note) extras.push(ing.note);
 
     if (ing.qty == null) {
         return { amount: null, name: ing.item.charAt(0).toUpperCase() + ing.item.slice(1), extras };
     }
-    const qty = ing.qty * factor;
-    return { amount: splitAmount(qty, ing.unit), name: scaledName(ing, qty), extras };
+    return { amount: splitAmount(ing.qty, ing.unit), name: itemName(ing, ing.qty), extras };
 }
 
 /** El ingrediente como frase: "60 g de copos de avena", "2 huevos", "sal". */
 export function ingredientPhrase(ing: Ingredient): string {
     if (ing.qty == null) return ing.item;
     const amount = formatAmount(ing.qty, ing.unit);
-    return ing.unit ? `${amount} de ${ing.item}` : `${amount} ${scaledName(ing, ing.qty)}`;
+    return ing.unit ? `${amount} de ${ing.item}` : `${amount} ${itemName(ing, ing.qty)}`;
 }
 
 // ── Búsqueda ────────────────────────────────────────────────────────────

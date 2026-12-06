@@ -14,7 +14,7 @@ describe('RecipeCardComponent', () => {
 
     fixture = TestBed.createComponent(RecipeCardComponent);
     fixture.componentRef.setInput('recipe', {
-      id: 'brownie', title: 'Brownie', summary: '', category: 'postre', ingredients: [], tags: [], related: [],
+      id: 'brownie', title: 'Brownie', summary: '', category: 'postre', ingredients: [], tags: [],
       prepTimeMinutes: 15, cookTimeMinutes: 25, restTimeMinutes: 15, servings: 8,
       createdAt: '2026-08-02', updatedAt: '2026-08-02', sources: [],
     });

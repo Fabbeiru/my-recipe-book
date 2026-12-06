@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -7,19 +7,11 @@ import { RecipesService } from '../../core/services/recipes';
 import { MarkdownRendererComponent, MarkdownHeading } from '../../shared/components/markdown-renderer/markdown-renderer';
 import { DetailSkeletonComponent } from '../../shared/components/detail-skeleton/detail-skeleton';
 import { RecipePhotoComponent } from '../../shared/components/recipe-photo/recipe-photo';
-import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card';
 import { EmptyPanComponent } from '../../shared/components/empty-pan/empty-pan';
 import {
-  IngredientLine, Recipe, categoryInfo, formatAmount, formatIngredient, minutesParts,
-  recipeTimeParts, servingsLabel, totalTimeMinutes,
+  IngredientLine, categoryInfo, formatIngredient, minutesParts, recipeTimeParts, servingsLabel,
+  totalTimeMinutes,
 } from '../../shared/models/recipe';
-
-/** Cantidades: mitad, la receta tal cual o el doble. */
-const SCALES = [
-  { label: 'Mitad', factor: 0.5 },
-  { label: 'Receta', factor: 1 },
-  { label: 'Doble', factor: 2 },
-];
 
 interface Stat {
   label: string;
@@ -32,8 +24,7 @@ interface Stat {
   selector: 'recipe-detail',
   standalone: true,
   imports: [
-    RouterLink, MarkdownRendererComponent, DetailSkeletonComponent, RecipePhotoComponent,
-    RecipeCardComponent, EmptyPanComponent,
+    RouterLink, MarkdownRendererComponent, DetailSkeletonComponent, RecipePhotoComponent, EmptyPanComponent,
   ],
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.scss'
@@ -42,8 +33,6 @@ export class RecipeDetailComponent {
   private route = inject(ActivatedRoute);
   private recipesService = inject(RecipesService);
   private titleService = inject(Title);
-
-  readonly scales = SCALES;
 
   private readonly params = toSignal(this.route.paramMap);
 
@@ -96,32 +85,14 @@ export class RecipeDetailComponent {
     return stats;
   });
 
-  // Factor de las cantidades: vuelve a "Receta" cada vez que se cambia de receta
-  readonly factor = linkedSignal(() => {
-    this.recipe();
-    return 1;
-  });
-
   readonly servingsText = computed(() => {
     const recipe = this.recipe();
-    if (!recipe) return '';
-    const count = recipe.servings * this.factor();
-    return `${formatAmount(count)} ${servingsLabel(recipe, count)}`;
+    return recipe ? `${recipe.servings} ${servingsLabel(recipe, recipe.servings)}` : '';
   });
 
   readonly ingredientLines = computed<IngredientLine[]>(() =>
-    this.recipe()?.ingredients.map(ing => formatIngredient(ing, this.factor())) ?? []
+    this.recipe()?.ingredients.map(formatIngredient) ?? []
   );
-
-  readonly relatedRecipes = computed(() =>
-    (this.recipe()?.related ?? [])
-      .map(id => this.recipesService.getRecipeById(id))
-      .filter((r): r is Recipe => r !== undefined)
-  );
-
-  setFactor(factor: number): void {
-    this.factor.set(factor);
-  }
 
   sourceLabel(url: string): string {
     try {

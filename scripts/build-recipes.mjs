@@ -42,8 +42,8 @@ const UNITS = [
 ];
 
 const REQUIRED = ['title', 'summary', 'servings', 'prepTimeMinutes', 'cookTimeMinutes', 'createdAt', 'updatedAt'];
-const KNOWN = new Set([...REQUIRED, 'image', 'restTimeMinutes', 'servingsUnit', 'ingredients', 'tags', 'related', 'sources']);
-const LISTS = ['tags', 'related', 'sources'];
+const KNOWN = new Set([...REQUIRED, 'image', 'restTimeMinutes', 'servingsUnit', 'ingredients', 'tags', 'sources']);
+const LISTS = ['tags', 'sources'];
 const INGREDIENT_KEYS = new Set(['qty', 'unit', 'item', 'plural', 'note', 'alt']);
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -186,7 +186,6 @@ function readRecipes() {
           ...(meta.image ? { image: meta.image } : {}),
           ingredients,
           tags: meta.tags ?? [],
-          related: meta.related ?? [],
           prepTimeMinutes: meta.prepTimeMinutes,
           cookTimeMinutes: meta.cookTimeMinutes,
           ...(meta.restTimeMinutes ? { restTimeMinutes: meta.restTimeMinutes } : {}),
@@ -201,7 +200,7 @@ function readRecipes() {
     }
   }
 
-  // Comprobaciones entre recetas: ids repetidos y relacionadas que no existen
+  // Comprobaciones entre recetas: ids repetidos y resúmenes largos
   const ids = new Map();
   for (const { where, meta } of recipes) {
     if (ids.has(meta.id)) errors.push(`${where}: id "${meta.id}" repetido (también en ${ids.get(meta.id)})`);
@@ -210,10 +209,6 @@ function readRecipes() {
   for (const { where, meta } of recipes) {
     if (meta.summary?.length > SUMMARY_MAX) {
       warnings.push(`${where}: el resumen tiene ${meta.summary.length} caracteres (máx. ${SUMMARY_MAX}); se cortará en la tarjeta`);
-    }
-    for (const id of meta.related) {
-      if (id === meta.id) warnings.push(`${where}: related se incluye a sí misma`);
-      else if (!ids.has(id)) warnings.push(`${where}: related apunta a "${id}", que no existe`);
     }
   }
 

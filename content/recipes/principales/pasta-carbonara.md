@@ -13,7 +13,6 @@ ingredients:
   - { item: pimienta negra, note: recién molida }
   - { item: sal }
 tags: [pasta, italiano, rapido]
-related: []
 createdAt: 2026-08-02
 updatedAt: 2026-08-02
 ---

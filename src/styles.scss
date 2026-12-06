@@ -47,22 +47,24 @@
 
 html.dark {
 	--bg-primary: #1a1716;
-	--bg-secondary: #262220;
-	--bg-tertiary: #322d2a;
+	// Superficies algo más claras que la página para que tarjetas, tiempos,
+	// pasos y consejos se distingan del fondo (antes se fundían con él)
+	--bg-secondary: #2e2926;
+	--bg-tertiary: #3d3633;
 	--border: #8a837c;
-	--border-subtle: #2e2a27;
+	--border-subtle: #3a3431;
 	--text-primary: #f2efec;
 	--text-secondary: #b8b1aa;
 	--accent: #f2875a;
 	--on-accent: #1a1716;
-	--accent-light: #3a231a;
+	--accent-light: #4a2617;
 	--accent-text: #f7b092;
 	--accent-hover: #f7a07a;
 	--herb: #c3cf8f;
-	--herb-light: #2a2e1e;
+	--herb-light: #2f3522;
 	--inverse-bg: #f2efec;
 	--inverse-text: #1a1716;
-	--skeleton: #2e2a27;
+	--skeleton: #342e2b;
 	--shadow-raised: 0 1px 2px rgb(0 0 0 / 0.5);
 
 	color-scheme: dark;

@@ -3,10 +3,11 @@
 @if (mode() !== 'search') {
 <nav class="tabs" aria-label="Categorías">
     <div class="page tabs-inner">
-        <a class="tab" routerLink="/recipes" [attr.aria-current]="isTabActive(null) ? 'page' : null">Todas</a>
-        @for (c of categories; track c.key) {
-        <a class="tab" routerLink="/recipes" [queryParams]="{ categoria: c.key }"
-            [attr.aria-current]="isTabActive(c.key) ? 'page' : null">{{ c.plural }}</a>
+        <a class="tab" routerLink="/recipes" [attr.aria-current]="isTabActive(null) ? 'page' : null"
+            (click)="goHome()">Todas</a>
+        @for (c of tabs(); track c.key) {
+        <a class="tab" [href]="tabHref(c.key)" [attr.aria-current]="isTabActive(c.key) ? 'page' : null"
+            (click)="goToCategory($event, c.key)">{{ c.plural }}</a>
         }
     </div>
 </nav>
@@ -93,7 +94,7 @@
 </section>
 
 } @else if (mode() === 'filtered') {
-<!-- ── Lista filtrada (categoría, colección, tag o tiempo) ─ -->
+<!-- ── Lista filtrada (categoría, tag o tiempo) ──────────── -->
 <section class="page filtered" aria-labelledby="filtered-title">
     <div class="filtered-head">
         <h1 id="filtered-title" class="filtered-title">{{ heading() }}</h1>
@@ -154,16 +155,16 @@
         </div>
     </article>
 
-    @for (c of collections(); track c.collection.id) {
-    <section class="row" [attr.aria-labelledby]="'row-' + c.collection.id">
+    @for (row of rows(); track row.category.key) {
+    <section class="row" [id]="rowId(row.category.key)" [attr.aria-labelledby]="rowId(row.category.key) + '-title'">
         <div class="row-head">
-            <h2 class="row-title" [id]="'row-' + c.collection.id">{{ c.collection.title }}</h2>
-            <a class="row-more" routerLink="/recipes" [queryParams]="{ coleccion: c.collection.id }">
-                Ver las {{ c.recipes.length }}<span class="sr-only"> de «{{ c.collection.title }}»</span>
+            <h2 class="row-title" [id]="rowId(row.category.key) + '-title'">{{ row.category.plural }}</h2>
+            <a class="row-more" routerLink="/recipes" [queryParams]="{ categoria: row.category.key }">
+                Ver {{ row.recipes.length === 1 ? 'la receta' : 'las ' + row.recipes.length }}<span class="sr-only"> de {{ row.category.plural.toLowerCase() }}</span>
             </a>
         </div>
         <ul class="row-cards">
-            @for (recipe of c.recipes.slice(0, rowSize); track recipe.id) {
+            @for (recipe of row.recipes.slice(0, rowSize); track recipe.id) {
             <li><recipe-card [recipe]="recipe" /></li>
             }
         </ul>

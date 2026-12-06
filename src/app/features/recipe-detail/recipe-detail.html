@@ -44,13 +44,7 @@
         <section id="ingredientes" class="ingredients" aria-labelledby="ingredientes-title">
             <div class="ingredients-head">
                 <h2 id="ingredientes-title" class="section-title">Ingredientes</h2>
-                <p class="servings">Para <b class="tabular" aria-live="polite">{{ servingsText() }}</b></p>
-            </div>
-            <div class="scale" role="radiogroup" aria-label="Cantidades">
-                @for (s of scales; track s.factor) {
-                <button type="button" role="radio" [attr.aria-checked]="factor() === s.factor"
-                    (click)="setFactor(s.factor)">{{ s.label }}</button>
-                }
+                <p class="servings">Para <b class="tabular">{{ servingsText() }}</b></p>
             </div>
             <ul class="ingredient-list">
                 @for (line of ingredientLines(); track $index) {
@@ -98,18 +92,6 @@
             }
         </div>
     </div>
-
-    <!-- ── Relacionadas ──────────────────────────────────── -->
-    @if (relatedRecipes().length > 0) {
-    <section class="related" aria-labelledby="related-title">
-        <h2 id="related-title" class="section-title">También te puede gustar</h2>
-        <ul class="related-cards">
-            @for (r of relatedRecipes(); track r.id) {
-            <li><recipe-card [recipe]="r" /></li>
-            }
-        </ul>
-    </section>
-    }
 </article>
 
 } @else {

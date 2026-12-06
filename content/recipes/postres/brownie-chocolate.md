@@ -15,7 +15,6 @@ ingredients:
   - { qty: 30, unit: g, item: cacao en polvo }
   - { qty: 1, unit: pizca, item: sal }
 tags: [chocolate, horno, dulce]
-related: [galletas-chispas-chocolate]
 createdAt: 2026-08-02
 updatedAt: 2026-08-02
 ---
@@ -32,5 +31,4 @@ updatedAt: 2026-08-02
 
 ## Consejos
 
-- No te pases de horneado: un palillo con algo de miga húmeda es la señal correcta.
-- Se conserva perfecto 3-4 días en un recipiente hermético.
+- Bate bien el azúcar con los huevos hasta que quede una mezcla homogénea: es lo que marca la diferencia en el resultado.

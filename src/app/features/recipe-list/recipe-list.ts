@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { NgTemplateOutlet } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RecipesService, TIME_LIMITS } from '../../core/services/recipes';
 import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card';
@@ -38,6 +38,7 @@ export class RecipeListComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private recipesService = inject(RecipesService);
+  private location = inject(Location);
   private titleService = inject(Title);
 
   readonly categories = CATEGORIES;
@@ -49,18 +50,16 @@ export class RecipeListComponent {
   readonly recipes = this.recipesService.filteredRecipes;
   readonly allRecipes = this.recipesService.allRecipes;
   readonly featured = this.recipesService.featured;
-  readonly collections = this.recipesService.homeCollections;
+  readonly rows = this.recipesService.categoryRows;
   readonly selectedCategory = this.recipesService.selectedCategory;
   readonly selectedTags = this.recipesService.selectedTags;
   readonly maxTime = this.recipesService.maxTime;
-  readonly collection = this.recipesService.selectedCollection;
   readonly query = this.recipesService.searchQuery;
   readonly countsByCategory = this.recipesService.countsByCategory;
   readonly hasFilters = this.recipesService.hasFilters;
 
-  // El estado de la lista vive en la URL (?categoria, ?coleccion, ?tag,
-  // ?tiempo, ?query): así "atrás", recargar y compartir el enlace funcionan,
-  // y las pestañas y colecciones pueden ser enlaces de verdad.
+  // El estado de la lista vive en la URL (?categoria, ?tag, ?tiempo, ?query):
+  // así "atrás", recargar y compartir el enlace funcionan.
   private readonly params = toSignal(this.route.queryParamMap);
 
   constructor() {
@@ -70,7 +69,6 @@ export class RecipeListComponent {
       untracked(() => {
         const category = p.get('categoria') as RecipeCategory | null;
         this.recipesService.setCategory(CATEGORIES.some(c => c.key === category) ? category : null);
-        this.recipesService.setCollection(p.get('coleccion'));
         this.recipesService.setTags(p.getAll('tag'));
         const time = Number(p.get('tiempo'));
         this.recipesService.setMaxTime(TIME_LIMITS.some(t => t.max === time) ? time : null);
@@ -85,10 +83,8 @@ export class RecipeListComponent {
     this.query().trim() ? 'search' : this.hasFilters() ? 'filtered' : 'home'
   );
 
-  /** Cabecera de la lista filtrada: la categoría, la colección o el tag. */
+  /** Cabecera de la lista filtrada: la categoría, el tag o el tiempo. */
   readonly heading = computed(() => {
-    const collection = this.collection();
-    if (collection) return collection.title;
     const category = this.selectedCategory();
     if (category) return categoryInfo(category).plural;
     const tags = this.selectedTags();
@@ -112,10 +108,46 @@ export class RecipeListComponent {
     return `${n} ${n === 1 ? 'receta' : 'recetas'}`;
   });
 
-  /** Pestaña activa: la categoría elegida, o "Todas" en la portada. */
+  /** Pestaña activa: la categoría de la lista abierta, o "Todas" en la portada. */
   isTabActive(key: RecipeCategory | null): boolean {
     if (key === null) return this.mode() === 'home';
-    return this.selectedCategory() === key && this.mode() !== 'search';
+    return this.mode() === 'filtered' && this.selectedCategory() === key;
+  }
+
+  /** Pestañas: solo las categorías que tienen recetas (las mismas filas de la portada). */
+  readonly tabs = computed(() => this.rows().map(row => row.category));
+
+  rowId(key: RecipeCategory): string {
+    return `cat-${key}`;
+  }
+
+  /** href real de cada pestaña (sirve para abrirla en otra pestaña del navegador). */
+  tabHref(key: RecipeCategory): string {
+    return this.location.prepareExternalUrl(`/recipes#${this.rowId(key)}`);
+  }
+
+  /**
+   * Las pestañas de categoría bajan a su fila de la portada; la lista entera
+   * está en "Ver las N". Desde otra vista se vuelve a la portada y el router
+   * baja a la fila (anchorScrolling en app.config.ts).
+   */
+  goToCategory(event: MouseEvent, key: RecipeCategory): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const id = this.rowId(key);
+    if (this.mode() === 'home') {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    } else {
+      this.router.navigate(['/recipes'], { fragment: id });
+    }
+  }
+
+  /** "Todas" estando ya en la portada: vuelve arriba. */
+  goHome(): void {
+    if (this.mode() !== 'home') return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
 
   /** Categorías con resultados (y la elegida aunque no tenga): chips de la búsqueda. */
@@ -149,7 +181,6 @@ export class RecipeListComponent {
     const names: string[] = [];
     const category = this.selectedCategory();
     if (category) names.push(categoryInfo(category).plural);
-    if (this.collection()) names.push(this.collection()!.title);
     names.push(...this.selectedTags().map(t => `#${t}`));
     const max = this.maxTime();
     if (max) names.push(TIME_LIMITS.find(t => t.max === max)!.label);

@@ -44,21 +44,15 @@ describe('formatIngredient', () => {
     });
   });
 
-  it('escala la cantidad y también la equivalencia', () => {
-    expect(formatIngredient(leche, 2)).toEqual({
-      amount: { number: '772', unit: 'g' }, name: 'leche entera', extras: ['3 tazas'],
-    });
-  });
-
   it('por piezas usa el plural al pasar de una', () => {
     expect(formatIngredient(huevo).name).toBe('huevo grande');
-    expect(formatIngredient(huevo, 2)).toMatchObject({ amount: { number: '2', unit: '' }, name: 'huevos grandes' });
-    expect(formatIngredient(huevo, 0.5)).toMatchObject({ amount: { number: '½', unit: '' }, name: 'huevo grande' });
+    expect(formatIngredient({ ...huevo, qty: 2 })).toMatchObject({ amount: { number: '2', unit: '' }, name: 'huevos grandes' });
+    expect(formatIngredient({ ...huevo, qty: 0.5 })).toMatchObject({ amount: { number: '½', unit: '' }, name: 'huevo grande' });
   });
 
-  it('sin cantidad no escala y va en mayúscula', () => {
+  it('sin cantidad va en mayúscula', () => {
     const sirope: Ingredient = { item: 'sirope de arce', note: 'para servir' };
-    expect(formatIngredient(sirope, 3)).toEqual({ amount: null, name: 'Sirope de arce', extras: ['para servir'] });
+    expect(formatIngredient(sirope)).toEqual({ amount: null, name: 'Sirope de arce', extras: ['para servir'] });
   });
 
   it('equivalencia y nota, en orden', () => {

@@ -45,8 +45,9 @@
 mark {
 	background: var(--herb-light);
 	color: var(--herb);
-	border-radius: 4px;
-	padding: 0 2px;
+	border-radius: 3px;
+	// Sin padding: "huevo|s" no debe partirse con un hueco
+	box-shadow: 0 0 0 1px var(--herb-light);
 }
 
 // ── Estados (error, vacío) ────────────────────────────────
@@ -142,6 +143,8 @@ mark {
 	display: flex;
 	flex-direction: column;
 	gap: 14px;
+	// Las pestañas bajan aquí: que el título no quede bajo la cabecera fija
+	scroll-margin-top: calc(60px + 16px + env(safe-area-inset-top));
 }
 
 .row-head {
@@ -339,6 +342,10 @@ mark {
 	.home {
 		gap: 56px;
 		padding-block: 40px 64px;
+	}
+
+	.row {
+		scroll-margin-top: calc(72px + 24px);
 	}
 
 	.row-title {

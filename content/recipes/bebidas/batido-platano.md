@@ -12,7 +12,6 @@ ingredients:
   - { qty: 1, unit: cucharadita, item: miel, note: opcional }
   - { item: hielo, note: al gusto }
 tags: [batido, rapido, saludable]
-related: [tortitas-avena]
 createdAt: 2026-08-02
 updatedAt: 2026-08-02
 ---

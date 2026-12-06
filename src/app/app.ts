@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Location } from '@angular/common';
+import { Location, ViewportScroller } from '@angular/common';
 import { filter, map } from 'rxjs';
 import { SearchBarComponent } from './shared/components/search-bar/search-bar';
 import { ThemeService } from './core/services/theme';
@@ -48,12 +48,14 @@ export class App {
 
   constructor() {
     this.media.addEventListener?.('change', e => this.compact.set(e.matches));
+    // Al bajar a un #fragmento, que no quede tapado por la cabecera fija
+    inject(ViewportScroller).setOffset(() => [0, (document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0) + 16]);
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(e => {
         this.inAppNavigations++;
         // Al salir de la lista (a una receta, a etiquetas) el buscador abierto se cierra
-        if (!e.urlAfterRedirects.startsWith('/recipes?') && e.urlAfterRedirects !== '/recipes') {
+        if (e.urlAfterRedirects.split(/[?#]/)[0] !== '/recipes') {
           this.searchRequested.set(false);
         }
       });
