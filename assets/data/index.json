@@ -1,0 +1,391 @@
+{
+  "recipes": [
+    {
+      "id": "tortitas-americanas",
+      "title": "Tortitas americanas esponjosas",
+      "summary": "Altas y esponjosas al estilo americano, doradas por fuera y tiernas por dentro.",
+      "category": "desayuno",
+      "image": "assets/images/recipes/tortitas-americanas.jpeg",
+      "ingredients": [
+        {
+          "item": "huevo grande",
+          "qty": 1,
+          "plural": "huevos grandes"
+        },
+        {
+          "item": "leche entera",
+          "qty": 386,
+          "unit": "g",
+          "alt": {
+            "qty": 1.5,
+            "unit": "taza"
+          }
+        },
+        {
+          "item": "harina de trigo",
+          "qty": 300,
+          "unit": "g",
+          "alt": {
+            "qty": 2,
+            "unit": "taza"
+          }
+        },
+        {
+          "item": "azúcar blanco",
+          "qty": 62,
+          "unit": "g",
+          "alt": {
+            "qty": 0.25,
+            "unit": "taza"
+          }
+        },
+        {
+          "item": "sal fina",
+          "qty": 4,
+          "unit": "g",
+          "alt": {
+            "qty": 1,
+            "unit": "cucharadita"
+          }
+        },
+        {
+          "item": "levadura química (impulsor)",
+          "qty": 12,
+          "unit": "g",
+          "alt": {
+            "qty": 1,
+            "unit": "cucharada"
+          }
+        },
+        {
+          "item": "bicarbonato",
+          "qty": 1,
+          "unit": "g",
+          "alt": {
+            "qty": 0.25,
+            "unit": "cucharadita"
+          }
+        },
+        {
+          "item": "mantequilla sin sal derretida",
+          "qty": 21,
+          "unit": "g",
+          "note": "y un poco más para servir",
+          "alt": {
+            "qty": 2,
+            "unit": "cucharada"
+          }
+        },
+        {
+          "item": "spray de cocina o mantequilla",
+          "note": "para engrasar la sartén"
+        },
+        {
+          "item": "sirope de arce",
+          "note": "para servir"
+        }
+      ],
+      "tags": [
+        "desayuno",
+        "dulce",
+        "tortitas"
+      ],
+      "prepTimeMinutes": 15,
+      "cookTimeMinutes": 24,
+      "restTimeMinutes": 5,
+      "servings": 4,
+      "createdAt": "2026-08-30",
+      "updatedAt": "2026-08-30",
+      "sources": []
+    },
+    {
+      "id": "galletas-chispas-chocolate",
+      "title": "Galletas con chispas de chocolate",
+      "summary": "Densas, con los bordes crujientes y cargadas de chocolate con leche y chocolate negro.",
+      "category": "postre",
+      "image": "assets/images/recipes/chocolate-chip-cookies.jpeg",
+      "ingredients": [
+        {
+          "item": "azúcar blanco",
+          "qty": 100,
+          "unit": "g"
+        },
+        {
+          "item": "azúcar moreno",
+          "qty": 150,
+          "unit": "g",
+          "note": "compactado"
+        },
+        {
+          "item": "mantequilla sin sal",
+          "qty": 113,
+          "unit": "g",
+          "note": "derretida"
+        },
+        {
+          "item": "huevo grande",
+          "qty": 1,
+          "plural": "huevos grandes"
+        },
+        {
+          "item": "yema de huevo grande",
+          "qty": 1,
+          "plural": "yemas de huevo grande"
+        },
+        {
+          "item": "sal",
+          "qty": 5,
+          "unit": "g"
+        },
+        {
+          "item": "bicarbonato de sodio",
+          "qty": 1,
+          "unit": "g"
+        },
+        {
+          "item": "extracto de vainilla",
+          "qty": 10,
+          "unit": "ml"
+        },
+        {
+          "item": "harina de trigo",
+          "qty": 206,
+          "unit": "g"
+        },
+        {
+          "item": "chocolate con leche",
+          "qty": 85,
+          "unit": "g",
+          "note": "troceado"
+        },
+        {
+          "item": "chocolate negro (60-70%)",
+          "qty": 99,
+          "unit": "g",
+          "note": "troceado"
+        }
+      ],
+      "tags": [
+        "dulce",
+        "chocolate",
+        "horno",
+        "galletas"
+      ],
+      "prepTimeMinutes": 15,
+      "cookTimeMinutes": 12,
+      "servings": 15,
+      "servingsUnit": {
+        "one": "galleta",
+        "other": "galletas"
+      },
+      "createdAt": "2026-08-09",
+      "updatedAt": "2026-08-09",
+      "sources": []
+    },
+    {
+      "id": "batido-platano",
+      "title": "Batido de plátano y avena",
+      "summary": "Batido rápido para el desayuno o después de entrenar.",
+      "category": "bebida",
+      "ingredients": [
+        {
+          "item": "plátano",
+          "qty": 1,
+          "plural": "plátanos"
+        },
+        {
+          "item": "leche",
+          "qty": 200,
+          "unit": "ml",
+          "note": "o bebida vegetal"
+        },
+        {
+          "item": "copos de avena",
+          "qty": 2,
+          "unit": "cucharada"
+        },
+        {
+          "item": "miel",
+          "qty": 1,
+          "unit": "cucharadita",
+          "note": "opcional"
+        },
+        {
+          "item": "hielo",
+          "note": "al gusto"
+        }
+      ],
+      "tags": [
+        "batido",
+        "rapido",
+        "saludable"
+      ],
+      "prepTimeMinutes": 5,
+      "cookTimeMinutes": 0,
+      "servings": 1,
+      "servingsUnit": {
+        "one": "vaso",
+        "other": "vasos"
+      },
+      "createdAt": "2026-08-02",
+      "updatedAt": "2026-08-02",
+      "sources": []
+    },
+    {
+      "id": "brownie-chocolate",
+      "title": "Brownie de chocolate",
+      "summary": "Denso y húmedo por dentro, con costra crujiente por fuera.",
+      "category": "postre",
+      "ingredients": [
+        {
+          "item": "chocolate negro",
+          "qty": 200,
+          "unit": "g"
+        },
+        {
+          "item": "mantequilla",
+          "qty": 150,
+          "unit": "g"
+        },
+        {
+          "item": "azúcar",
+          "qty": 200,
+          "unit": "g"
+        },
+        {
+          "item": "huevo",
+          "qty": 3,
+          "plural": "huevos"
+        },
+        {
+          "item": "harina",
+          "qty": 90,
+          "unit": "g"
+        },
+        {
+          "item": "cacao en polvo",
+          "qty": 30,
+          "unit": "g"
+        },
+        {
+          "item": "sal",
+          "qty": 1,
+          "unit": "pizca"
+        }
+      ],
+      "tags": [
+        "chocolate",
+        "horno",
+        "dulce"
+      ],
+      "prepTimeMinutes": 15,
+      "cookTimeMinutes": 25,
+      "restTimeMinutes": 15,
+      "servings": 8,
+      "servingsUnit": {
+        "one": "porción",
+        "other": "porciones"
+      },
+      "createdAt": "2026-08-02",
+      "updatedAt": "2026-08-02",
+      "sources": []
+    },
+    {
+      "id": "pasta-carbonara",
+      "title": "Pasta a la carbonara",
+      "summary": "La auténtica no lleva nata: la cremosidad viene del huevo y el queso.",
+      "category": "principal",
+      "ingredients": [
+        {
+          "item": "espaguetis",
+          "qty": 200,
+          "unit": "g"
+        },
+        {
+          "item": "panceta o guanciale",
+          "qty": 100,
+          "unit": "g",
+          "note": "en tacos"
+        },
+        {
+          "item": "huevo",
+          "qty": 2,
+          "plural": "huevos"
+        },
+        {
+          "item": "yema",
+          "qty": 1,
+          "plural": "yemas"
+        },
+        {
+          "item": "queso pecorino o parmesano",
+          "qty": 50,
+          "unit": "g",
+          "note": "rallado"
+        },
+        {
+          "item": "pimienta negra",
+          "note": "recién molida"
+        },
+        {
+          "item": "sal"
+        }
+      ],
+      "tags": [
+        "pasta",
+        "italiano",
+        "rapido"
+      ],
+      "prepTimeMinutes": 10,
+      "cookTimeMinutes": 15,
+      "servings": 2,
+      "createdAt": "2026-08-02",
+      "updatedAt": "2026-08-02",
+      "sources": []
+    },
+    {
+      "id": "tortitas-avena",
+      "title": "Tortitas de avena",
+      "summary": "Tortitas rápidas y saludables, sin harina ni azúcar añadido.",
+      "category": "desayuno",
+      "ingredients": [
+        {
+          "item": "plátano maduro",
+          "qty": 1,
+          "plural": "plátanos maduros"
+        },
+        {
+          "item": "huevo",
+          "qty": 2,
+          "plural": "huevos"
+        },
+        {
+          "item": "copos de avena",
+          "qty": 60,
+          "unit": "g"
+        },
+        {
+          "item": "levadura",
+          "qty": 1,
+          "unit": "cucharadita"
+        },
+        {
+          "item": "canela",
+          "note": "al gusto"
+        }
+      ],
+      "tags": [
+        "desayuno",
+        "saludable",
+        "rapido"
+      ],
+      "prepTimeMinutes": 10,
+      "cookTimeMinutes": 8,
+      "restTimeMinutes": 5,
+      "servings": 2,
+      "createdAt": "2026-08-02",
+      "updatedAt": "2026-08-02",
+      "sources": []
+    }
+  ]
+}
